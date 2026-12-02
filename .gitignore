@@ -9,4 +9,4 @@ node_modules
 package.json
 resources/files
 resources/pdfs
-.idea/
+.*/
