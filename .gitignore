@@ -1,12 +1,16 @@
-_site
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+
+# environment / OS
+.env
+.env.*
 .DS_Store
-.jekyll
-.jekyll-metadata
-.bundle
-.sass-cache
-Gemfile.lock
-node_modules
-package.json
-resources/files
-resources/pdfs
 .idea/
+.vscode/

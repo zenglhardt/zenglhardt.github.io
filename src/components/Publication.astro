@@ -1,0 +1,131 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { site } from '../site';
+
+interface Props {
+  pub: CollectionEntry<'publications'>;
+}
+
+const { pub } = Astro.props;
+const d = pub.data;
+const { Content } = await render(pub);
+const hasAbstract = Boolean(pub.body?.trim());
+const upcoming = d.date > new Date();
+const equal = new Set(d.equal_contribution ?? []);
+
+const links = [
+  d.pdf && { label: 'PDF', href: d.pdf },
+  d.video && { label: 'Video', href: d.video },
+  d.project && { label: 'Project', href: d.project },
+  d.code && { label: 'Code', href: d.code },
+].filter(Boolean) as { label: string; href: string }[];
+
+const panelLabels = { abstract: 'Abstract', citation: 'Citation', bibtex: 'BibTeX' } as const;
+const panels = (Object.keys(panelLabels) as (keyof typeof panelLabels)[]).filter((p) =>
+  p === 'abstract' ? hasAbstract : Boolean(d[p]),
+);
+
+const btn =
+  'inline-flex items-center rounded border border-stone-300 px-2 py-0.5 text-xs font-medium text-stone-700 hover:border-accent hover:text-accent cursor-pointer aria-expanded:border-accent aria-expanded:text-accent';
+---
+
+<article class="pub flex flex-col gap-4 sm:flex-row" data-tags={d.tags.join(' ')}>
+  <div class="w-full shrink-0 sm:w-40">
+    {
+      d.thumbnail && (
+        <a href={d.pdf ?? d.project} target="_blank" rel="noopener">
+          <img
+            src={d.thumbnail}
+            alt=""
+            loading="lazy"
+            class="aspect-[4/3] w-full rounded border border-stone-200 bg-stone-50 object-contain shadow-sm"
+          />
+        </a>
+      )
+    }
+  </div>
+
+  <div class="min-w-0 flex-1">
+    <h4 class="font-serif text-base leading-snug font-bold text-stone-900">
+      {
+        d.pdf ? (
+          <a href={d.pdf} target="_blank" rel="noopener" class="hover:text-accent">
+            {d.title}
+          </a>
+        ) : (
+          d.title
+        )
+      }
+    </h4>
+
+    <p class="mt-1 text-sm text-stone-600">
+      {
+        d.authors.map((author, i) => (
+          <>
+            {author === site.name ? (
+              <strong class="text-stone-900">{author}</strong>
+            ) : (
+              author
+            )}
+            {equal.has(author) && '*'}
+            {i < d.authors.length - 1 && ', '}
+          </>
+        ))
+      }
+    </p>
+
+    <p class="mt-1 text-sm italic text-stone-700">
+      {upcoming && <span class="not-italic font-medium text-accent">To appear in </span>}
+      {d.venue}
+      {d.award && <span class="not-italic font-semibold text-amber-700">, {d.award}</span>}
+    </p>
+
+    <div class="mt-2 flex flex-wrap items-start gap-2">
+      {
+        links.map((l) => (
+          <a href={l.href} target="_blank" rel="noopener" class={btn}>
+            {l.label}
+          </a>
+        ))
+      }
+      {
+        panels.map((panel) => (
+          <button
+            type="button"
+            class={btn}
+            aria-expanded="false"
+            aria-controls={`${pub.id}-${panel}`}
+            data-panel-toggle
+          >
+            {panelLabels[panel]}
+          </button>
+        ))
+      }
+    </div>
+
+    {
+      hasAbstract && (
+        <div id={`${pub.id}-abstract`} hidden class="prose prose-sm prose-stone mt-3 max-w-none">
+          <Content />
+        </div>
+      )
+    }
+    {
+      d.citation && (
+        <p id={`${pub.id}-citation`} hidden class="mt-3 rounded bg-stone-50 p-3 text-xs">
+          {d.citation}
+        </p>
+      )
+    }
+    {
+      d.bibtex && (
+        <pre id={`${pub.id}-bibtex`} hidden class="mt-3 overflow-x-auto rounded bg-stone-50 p-3 text-xs">{d.bibtex.trim()}</pre>
+      )
+    }
+    {
+      equal.size > 0 && (
+        <p class="mt-2 text-xs text-stone-400">* Equal contribution</p>
+      )
+    }
+  </div>
+</article>

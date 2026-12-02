@@ -1,0 +1,17 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Merriweather', ui-serif, Georgia, serif;
+  --color-accent: #4b2e83; /* UW purple */
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Offset anchor jumps so headings aren't hidden under the sticky nav. */
+section[id] {
+  scroll-margin-top: 4rem;
+}

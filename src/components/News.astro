@@ -1,0 +1,27 @@
+---
+import { getCollection, render } from 'astro:content';
+
+const items = (await getCollection('news')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const rendered = await Promise.all(items.map(async (item) => ({ item, ...(await render(item)) })));
+const fmt = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+---
+
+<ul class="space-y-3">
+  {
+    rendered.map(({ item, Content }) => (
+      <li class="flex flex-col gap-1 sm:flex-row sm:gap-4">
+        <time
+          datetime={item.data.date.toISOString()}
+          class="w-20 shrink-0 text-sm font-semibold text-stone-500 sm:pt-0.5"
+        >
+          {fmt.format(item.data.date)}
+        </time>
+        <div class="prose prose-stone max-w-none prose-p:my-0 prose-a:text-accent">
+          <Content />
+        </div>
+      </li>
+    ))
+  }
+</ul>
