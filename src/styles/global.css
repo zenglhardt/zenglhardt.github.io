@@ -35,10 +35,9 @@
     scroll-behavior: smooth;
   }
 }
-/* Keep anchor targets clear of the sticky phone header. */
-section[id],
+/* Leave a little space above a paper when jumping to it from a link. */
 .pub {
-  scroll-margin-top: 5rem;
+  scroll-margin-top: 1.5rem;
 }
 /* Without :has() support the filters can't work, so hide them and show every paper. */
 @supports not selector(:has(*)) {

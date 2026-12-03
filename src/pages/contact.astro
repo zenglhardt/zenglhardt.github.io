@@ -1,0 +1,11 @@
+---
+import { getEntry, render } from 'astro:content';
+import Page from '../layouts/Page.astro';
+
+const contact = await getEntry('pages', 'contact');
+if (!contact) throw new Error('Missing src/content/pages/contact.md');
+const { Content } = await render(contact);
+---
+<Page heading="Contact">
+  <div class="prose max-w-none prose-a:text-primary"><Content /></div>
+</Page>

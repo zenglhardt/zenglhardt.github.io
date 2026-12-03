@@ -16,6 +16,13 @@ export const site = {
   googleAnalyticsId: 'G-3WZ2M727YE',
 };
 
+// Top menu. Each entry is a page in src/pages/.
+export const nav = [
+  { href: '/', label: 'About' },
+  { href: '/publications/', label: 'Publications' },
+  { href: '/contact/', label: 'Contact' },
+];
+
 // Labels for publication tags (keys must match the schema in content.config.ts).
 export const tagLabels: Record<string, string> = {
   ai: 'AI/ML',

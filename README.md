@@ -34,7 +34,9 @@ Other commands:
 
 | What                | Where                                                  |
 | ------------------- | ------------------------------------------------------ |
-| Bio / About section | `src/content/pages/about.md`                           |
+| Bio / About page    | `src/content/pages/about.md`                           |
+| Contact page        | `src/content/pages/contact.md`                         |
+| Top menu            | `nav` in `src/site.ts`                                 |
 | News                | `src/data/news.yaml` (one file, newest first)          |
 | Publications        | `src/data/publications.bib` (one file)                 |
 | Paper teasers       | `src/assets/teasers/<citation-key>.png` (or .jpg/.webp) |
@@ -76,7 +78,7 @@ Add an item at the top of `src/data/news.yaml`:
 - date: 2025-06-16
   text: >-
     Joined Google as a student researcher. Markdown [links](https://example.com) work.
-  pub: millimobile   # optional: links to that paper on the page
+  pub: millimobile   # optional: links to that paper on the Publications page
 ```
 
 ## Project layout
@@ -85,11 +87,12 @@ Add an item at the top of `src/data/news.yaml`:
 src/
   data/             publications.bib and news.yaml
   loaders/          Code that reads those two files into Astro collections
-  content/pages/    The bio (Markdown)
+  content/pages/    The bio and contact text (Markdown)
   content.config.ts Schemas that validate publications and news
   components/       Profile, News, Publications, Publication
   layouts/          HTML shell (<head>, fonts, analytics)
-  pages/index.astro The single-page site
+  layouts/Page.astro Shared frame: profile sidebar + top menu
+  pages/            index (About + News), publications, contact
   site.ts           Profile info and topic tags
   styles/global.css Tailwind + daisyUI setup and theme
 public/             Copied as-is (PDFs, favicons, CNAME)

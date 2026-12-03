@@ -1,71 +1,19 @@
 ---
 import { getEntry, render } from 'astro:content';
-import Layout from '../layouts/Layout.astro';
-import Profile from '../components/Profile.astro';
+import Page from '../layouts/Page.astro';
 import News from '../components/News.astro';
-import Publications from '../components/Publications.astro';
-import { site } from '../site';
-import { Image } from 'astro:assets';
-import headshot from '../assets/headshot.jpg';
 
 const about = await getEntry('pages', 'about');
 if (!about) throw new Error('Missing src/content/pages/about.md');
 const { Content: About } = await render(about);
 ---
-<Layout>
-  <div class="min-h-screen bg-base-200">
-    <!-- Phone header: the menu button opens the profile in a native <dialog>
-         (keyboard, Escape and focus handling come from the browser). -->
-    <header class="navbar sticky top-0 z-10 border-b border-base-300 bg-base-100/95 backdrop-blur lg:hidden">
-      <button type="button" class="btn btn-square btn-ghost" aria-label="Open menu" aria-haspopup="dialog" onclick="document.getElementById('menu').showModal()">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="size-6 stroke-current" aria-hidden="true"><path stroke-linecap="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
-      </button>
-      <Image src={headshot} alt="" width={80} height={80} class="ml-1 size-9 rounded-full object-cover" />
-      <span class="ml-3 font-serif font-bold">{site.name}</span>
-    </header>
-    <dialog id="menu" class="modal modal-start lg:hidden" aria-label="Menu">
-      <div class="modal-box h-full max-h-none w-80 max-w-[85vw] rounded-none bg-base-200 p-5">
-        <form method="dialog" class="mb-2 flex justify-end">
-          <button class="btn btn-sm btn-circle btn-ghost" aria-label="Close menu">✕</button>
-        </form>
-        <Profile />
-      </div>
-      <form method="dialog" class="modal-backdrop"><button tabindex="-1">close</button></form>
-    </dialog>
-
-    <div class="mx-auto grid max-w-7xl lg:grid-cols-[18rem_1fr]">
-      <aside class="hidden lg:block">
-        <div class="sticky top-0 max-h-screen overflow-y-auto py-12 pl-8">
-          <Profile />
-        </div>
-      </aside>
-
-      <main class="min-w-0 space-y-12 px-4 py-8 sm:px-8 lg:py-12">
-        <div class="grid gap-8 xl:grid-cols-[1fr_18rem]">
-          <section id="about">
-            <h2 class="mb-3 text-xs font-semibold uppercase tracking-widest text-primary">About</h2>
-            <div class="prose max-w-none prose-a:text-primary prose-li:my-1"><About /></div>
-          </section>
-          <section id="news">
-            <div class="card border border-base-300 bg-base-100 shadow-sm">
-              <div class="card-body p-5">
-                <h2 class="mb-1 text-xs font-semibold uppercase tracking-widest text-primary">News</h2>
-                <div class="max-h-[32rem] overflow-y-auto pr-1" tabindex="0" aria-label="News items"><News /></div>
-              </div>
-            </div>
-          </section>
-        </div>
-        <section id="publications">
-          <h2 class="mb-3 text-xs font-semibold uppercase tracking-widest text-primary">Publications</h2>
-          <Publications />
-        </section>
-        <footer class="pt-4 text-sm opacity-60">© {new Date().getFullYear()} {site.name}</footer>
-      </main>
-    </div>
+<Page heading="About Me">
+  <!-- News sits beside the bio on wide screens and below it otherwise. -->
+  <div class="grid gap-8 xl:grid-cols-[1fr_18rem]">
+    <div class="prose max-w-none prose-a:text-primary prose-li:my-1"><About /></div>
+    <section id="news" aria-labelledby="news-heading" class="rounded-box border border-base-300 bg-base-200/50 p-5">
+      <h2 id="news-heading" class="mb-3 text-xs font-semibold uppercase tracking-widest text-primary">News</h2>
+      <div class="max-h-[32rem] overflow-y-auto pr-1" tabindex="0" aria-label="News items"><News /></div>
+    </section>
   </div>
-  <script>
-    // Close the phone menu after following one of its in-page links.
-    const menu = document.getElementById('menu') as HTMLDialogElement;
-    menu.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', () => menu.close()));
-  </script>
-</Layout>
+</Page>

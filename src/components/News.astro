@@ -15,7 +15,7 @@ const fmt = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', 
     <li>
       <time datetime={n.data.date.toISOString()} class="text-xs font-semibold uppercase opacity-50">{fmt.format(n.data.date)}</time>
       <div class="prose prose-sm max-w-none leading-snug prose-p:my-0 prose-a:text-primary"><Content /></div>
-      {pub && <a href={`#${pub.id}`} class="link link-primary text-xs">{pub.data.venue} paper ↓</a>}
+      {pub && <a href={`/publications/#${pub.id}`} class="link link-primary text-xs">{pub.data.venue} paper →</a>}
     </li>
   ))}
 </ul>
