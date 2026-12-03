@@ -9,17 +9,21 @@ const filters = [
   ...Object.entries(tagLabels).map(([key, label]) => ({ key, label })),
 ];
 // Filtering is plain CSS: the checked radio button hides non-matching papers.
+// A paper linked to directly (#key) always stays visible.
 const css = [
-  `#publications:has(#f-selected:checked) .pub:not([data-selected]){display:none}`,
-  ...Object.keys(tagLabels).map((t) => `#publications:has(#f-${t}:checked) .pub:not([data-tags~="${t}"]){display:none}`),
+  `#publications:has(#f-selected:checked) .pub:not([data-selected]):not(:target){display:none}`,
+  ...Object.keys(tagLabels).map((t) => `#publications:has(#f-${t}:checked) .pub:not([data-tags~="${t}"]):not(:target){display:none}`),
 ].join('\n');
 ---
 <style is:global set:html={css}></style>
-<form class="mb-5 flex flex-wrap gap-1.5" aria-label="Filter publications">
-  {filters.map((f, i) => (
-    <input class="btn btn-sm btn-soft rounded-full checked:btn-primary" type="radio" name="pubs" id={`f-${f.key}`} aria-label={f.label} checked={i === 0} />
-  ))}
-</form>
+<fieldset class="pub-filter mb-5">
+  <legend class="sr-only">Show publications</legend>
+  <div class="flex flex-wrap gap-1.5">
+    {filters.map((f, i) => (
+      <input class="btn btn-sm btn-soft rounded-full checked:btn-primary" type="radio" name="pubs" id={`f-${f.key}`} aria-label={f.label} checked={i === 0} />
+    ))}
+  </div>
+</fieldset>
 <div class="space-y-4">
   {pubs.map((pub) => <Publication pub={pub} />)}
 </div>

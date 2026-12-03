@@ -1,6 +1,6 @@
 # zachary.englhardt.com
 
-Personal website built with [Astro](https://astro.build), [Tailwind CSS](https://tailwindcss.com), and Markdown.
+Personal website built with [Astro](https://astro.build), [Tailwind CSS](https://tailwindcss.com) and [daisyUI](https://daisyui.com).
 The live site is at [zachary.englhardt.com](https://zachary.englhardt.com).
 
 ## Running locally
@@ -32,49 +32,67 @@ Other commands:
 
 ## Editing content
 
-Almost everything is Markdown in `src/content/`:
-
-| What                | Where                                   |
-| ------------------- | --------------------------------------- |
-| Bio / About section | `src/content/pages/about.md`            |
-| News items          | `src/content/news/*.md` (one per item)  |
-| Publications        | `src/content/publications/*.md` (one per paper) |
-| Name, title, links  | `src/site.ts`                           |
-| Headshot            | `src/assets/headshot.jpg`               |
-| PDFs, CV            | `public/pdfs/`                          |
-| Paper thumbnails    | `public/images/pubs/`                   |
+| What                | Where                                                  |
+| ------------------- | ------------------------------------------------------ |
+| Bio / About section | `src/content/pages/about.md`                           |
+| News                | `src/data/news.yaml` (one file, newest first)          |
+| Publications        | `src/data/publications.bib` (one file)                 |
+| Paper teasers       | `src/assets/teasers/<citation-key>.png` (or .jpg/.webp) |
+| Paper PDFs, CV      | `public/pdfs/`                                         |
+| Name, title, links, topic tags | `src/site.ts`                               |
+| Headshot            | `src/assets/headshot.jpg`                              |
+| Colors              | daisyUI theme in `src/styles/global.css`               |
 
 ### Adding a paper
 
-1. Copy `templates/publication.md` to `src/content/publications/<short-name>.md`.
-2. Fill in the frontmatter (title, authors, venue, date, tags, links, citation, BibTeX).
-   Write the abstract as the Markdown body below the frontmatter.
-3. Drop the PDF into `public/pdfs/` and the thumbnail into `public/images/pubs/`, and
-   reference them as `/pdfs/...` and `/images/pubs/...`.
+1. Paste the BibTeX entry (from ACM, IEEE, Google Scholar, Zotero...) into
+   `src/data/publications.bib`. Give it a short key in lowercase with dashes,
+   e.g. `millimobile`.
+2. Add any of these site fields to the entry (BibTeX tools ignore fields they don't know; the `%` notes below are explanations, don't paste them):
 
-Papers are sorted by `date` and grouped by year automatically. A date in the future
-shows "To appear in". Frontmatter is validated against the schema in
-`src/content.config.ts`, so a typo (e.g. an unknown tag or a missing title) fails
-`npm run dev` / `npm run build` with a clear error.
+   ```bibtex
+     venue    = {MobiCom 2023},          % short label shown on the site
+     tags     = {hardware, ai},          % keys from tagLabels in src/site.ts
+     selected = {true},                  % show under the default "Selected" filter
+     equal    = {Johnson and Englhardt}, % last names of equal-contribution authors
+     award    = {Best Paper},
+     pdf      = {other-name.pdf},        % only if the PDF isn't public/pdfs/<key>.pdf
+     video    = {https://...}, project = {https://...}, code = {https://...}, slides = {https://...},
+     abstract = {...},                   % write 19\% (escaped) for a percent sign
+   ```
+3. Save the teaser as `src/assets/teasers/<key>.png` and the PDF as
+   `public/pdfs/<key>.pdf`. Both are picked up automatically by key.
+
+Papers are sorted by `year` and `month`. The "BibTeX" button on the site shows the
+entry without the site fields. The build fails with a clear message for mistakes
+like a duplicate key, a missing PDF, an unknown tag, a bad month, `selected` that
+isn't true/false, or an `equal` name that doesn't match exactly one author.
 
 ### Adding news
 
-Copy `templates/news.md` to `src/content/news/YYYY-MM-DD-short-name.md`, set the date,
-and write a sentence or two. Newest items appear first.
+Add an item at the top of `src/data/news.yaml`:
+
+```yaml
+- date: 2025-06-16
+  text: >-
+    Joined Google as a student researcher. Markdown [links](https://example.com) work.
+  pub: millimobile   # optional: links to that paper on the page
+```
 
 ## Project layout
 
 ```
 src/
-  content/          Markdown content (publications, news, pages)
-  content.config.ts Frontmatter schemas for the content
-  components/       Header, Nav, News, Publications, ...
+  data/             publications.bib and news.yaml
+  loaders/          Code that reads those two files into Astro collections
+  content/pages/    The bio (Markdown)
+  content.config.ts Schemas that validate publications and news
+  components/       Profile, News, Publications, Publication
   layouts/          HTML shell (<head>, fonts, analytics)
-  pages/index.astro The single-page site, assembled from the sections
-  site.ts           Profile info and tag labels
-  styles/global.css Tailwind entry point and theme tokens
-public/             Copied as-is (PDFs, thumbnails, favicons, CNAME)
-templates/          Starting points for new papers and news items
+  pages/index.astro The single-page site
+  site.ts           Profile info and topic tags
+  styles/global.css Tailwind + daisyUI setup and theme
+public/             Copied as-is (PDFs, favicons, CNAME)
 ```
 
 ## Deployment

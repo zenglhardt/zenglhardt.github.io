@@ -30,9 +30,19 @@
   --font-serif: 'Merriweather', ui-serif, Georgia, serif;
 }
 
-html {
-  scroll-behavior: smooth;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
-section[id] {
+/* Keep anchor targets clear of the sticky phone header. */
+section[id],
+.pub {
   scroll-margin-top: 5rem;
+}
+/* Without :has() support the filters can't work, so hide them and show every paper. */
+@supports not selector(:has(*)) {
+  .pub-filter {
+    display: none;
+  }
 }

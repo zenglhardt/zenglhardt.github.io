@@ -1,7 +1,13 @@
 ---
 import { getCollection, getEntry, render } from 'astro:content';
 const items = (await getCollection('news')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-const rendered = await Promise.all(items.map(async (n) => ({ n, pub: n.data.pub && (await getEntry('publications', n.data.pub)), ...(await render(n)) })));
+const rendered = await Promise.all(
+  items.map(async (n) => {
+    const pub = n.data.pub ? await getEntry('publications', n.data.pub) : undefined;
+    if (n.data.pub && !pub) throw new Error(`news.yaml: "${n.data.pub}" is not a citation key in publications.bib`);
+    return { n, pub, ...(await render(n)) };
+  }),
+);
 const fmt = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 ---
 <ul class="space-y-4">
