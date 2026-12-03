@@ -1,0 +1,33 @@
+# News items, newest first. `text` is Markdown. `pub` (optional) links a paper by its key in publications.bib.
+
+- date: 2025-06-16
+  text: >-
+    I'm thrilled to be joining Google as a student researcher in consumer health. Looking forward to an exciting summer!
+
+- date: 2025-04-26
+  text: >-
+    Excited to present our work [*Incorporating Sustainability in Electronics Design: Obstacles and Opportunities*](https://doi.org/10.1145/3706598.3713299) at CHI 2025.
+  pub: sustainability-design-chi25
+
+- date: 2024-06-03
+  text: >-
+    Check out some [early results](https://dl.acm.org/doi/10.1145/3661810.3663466) from this cool collaboration to power the MilliMobile robot platform with lasers!
+
+- date: 2024-05-04
+  text: >-
+    Heading to CHI! So excited to share our work on using LLMs to aid in building and debugging physical computing systems.
+  pub: llm-embedded
+
+- date: 2024-04-04
+  text: >-
+    From Classification to Clinical Insights has been accepted to IMWUT! Looking forward to presenting at Ubicomp 2024! 🦘🐨
+  pub: classification-clinical
+
+- date: 2024-03-04
+  text: >-
+    Gave a talk on MilliMobile at Northwestern University, thanks to Prof. Nivedita Arora for the invitation and go cats! 🐱
+
+- date: 2023-06-14
+  text: >-
+    MilliMobile: An Autonomous Battery-free Wireless Microrobot was accepted to MobiCom 2023.
+  pub: millimobile

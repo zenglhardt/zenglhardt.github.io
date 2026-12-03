@@ -1,17 +1,38 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/typography';
+@plugin 'daisyui' {
+  themes: false;
+}
+
+/* One light theme in UW purple. Change colors here. */
+@plugin 'daisyui/theme' {
+  name: 'site';
+  default: true;
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #f7f6f9;
+  --color-base-300: #e7e5ec;
+  --color-base-content: #29262f;
+  --color-primary: #4b2e83;
+  --color-primary-content: #ffffff;
+  --color-secondary: #85754d;
+  --color-secondary-content: #ffffff;
+  --color-accent: #b7a57a;
+  --color-accent-content: #1d1a22;
+  --color-neutral: #2e2a36;
+  --color-neutral-content: #ffffff;
+  --radius-box: 0.75rem;
+  --radius-field: 0.5rem;
+  --radius-selector: 1rem;
+}
 
 @theme {
-  --font-sans: ui-sans-serif, system-ui, sans-serif;
   --font-serif: 'Merriweather', ui-serif, Georgia, serif;
-  --color-accent: #4b2e83; /* UW purple */
 }
 
 html {
   scroll-behavior: smooth;
 }
-
-/* Offset anchor jumps so headings aren't hidden under the sticky nav. */
 section[id] {
-  scroll-margin-top: 4rem;
+  scroll-margin-top: 5rem;
 }

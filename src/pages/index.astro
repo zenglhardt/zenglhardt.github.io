@@ -1,37 +1,64 @@
 ---
 import { getEntry, render } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
-import Header from '../components/Header.astro';
-import Nav from '../components/Nav.astro';
-import Section from '../components/Section.astro';
+import Profile from '../components/Profile.astro';
 import News from '../components/News.astro';
 import Publications from '../components/Publications.astro';
 import { site } from '../site';
+import { Image } from 'astro:assets';
+import headshot from '../assets/headshot.jpg';
 
 const about = await getEntry('pages', 'about');
 if (!about) throw new Error('Missing src/content/pages/about.md');
 const { Content: About } = await render(about);
 ---
-
 <Layout>
-  <div class="mx-auto max-w-4xl px-6">
-    <Header />
-  </div>
-  <Nav />
-  <main class="mx-auto max-w-4xl divide-y divide-stone-200 px-6">
-    <Section id="about" title="About">
-      <div class="prose prose-stone max-w-none prose-a:text-accent">
-        <About />
+  <!-- daisyUI drawer: sidebar is always open on large screens, a slide-out menu on phones -->
+  <div class="drawer lg:drawer-open">
+    <input id="nav-drawer" type="checkbox" class="drawer-toggle" />
+    <div class="drawer-content bg-base-200">
+      <div class="navbar sticky top-0 z-10 border-b border-base-300 bg-base-100/95 backdrop-blur lg:hidden">
+        <label for="nav-drawer" class="btn btn-square btn-ghost" aria-label="Open menu">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="size-6 stroke-current"><path stroke-linecap="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </label>
+        <Image src={headshot} alt="" width={80} height={80} class="ml-1 size-9 rounded-full object-cover" />
+        <span class="ml-3 font-serif font-bold">{site.name}</span>
       </div>
-    </Section>
-    <Section id="news" title="News">
-      <News />
-    </Section>
-    <Section id="publications" title="Publications">
-      <Publications />
-    </Section>
-  </main>
-  <footer class="py-10 text-center text-sm text-stone-500">
-    © {new Date().getFullYear()} {site.name}
-  </footer>
+
+      <main class="mx-auto max-w-5xl space-y-12 px-4 py-8 sm:px-8 lg:py-12">
+        <div class="grid gap-8 xl:grid-cols-[1fr_18rem]">
+          <section id="about">
+            <h2 class="mb-3 text-xs font-semibold uppercase tracking-widest text-primary">About</h2>
+            <div class="prose max-w-none prose-a:text-primary prose-li:my-1"><About /></div>
+          </section>
+          <section id="news">
+            <div class="card border border-base-300 bg-base-100 shadow-sm">
+              <div class="card-body p-5">
+                <h2 class="mb-1 text-xs font-semibold uppercase tracking-widest text-primary">News</h2>
+                <div class="max-h-[32rem] overflow-y-auto pr-1"><News /></div>
+              </div>
+            </div>
+          </section>
+        </div>
+        <section id="publications">
+          <h2 class="mb-3 text-xs font-semibold uppercase tracking-widest text-primary">Publications</h2>
+          <Publications />
+        </section>
+        <footer class="pt-4 text-sm opacity-50">© {new Date().getFullYear()} {site.name}</footer>
+      </main>
+    </div>
+
+    <div class="drawer-side z-20">
+      <label for="nav-drawer" aria-label="Close menu" class="drawer-overlay"></label>
+      <aside class="min-h-full w-72 bg-base-200 p-5 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:py-12 lg:pl-8 lg:pr-0">
+        <Profile />
+      </aside>
+    </div>
+  </div>
+  <script>
+    // Close the phone menu after jumping to a section.
+    document.querySelectorAll('[data-close-drawer]').forEach((a) =>
+      a.addEventListener('click', () => ((document.getElementById('nav-drawer') as HTMLInputElement).checked = false)),
+    );
+  </script>
 </Layout>

@@ -1,4 +1,0 @@
----
-import { tagLabels } from '../site';
----
-<div class="flex flex-wrap gap-1.5 text-xs">{['Selected', 'All', ...Object.values(tagLabels)].map((t, i) => <span class={`rounded-full px-3 py-1 ${i === 0 ? 'bg-accent text-white' : 'bg-white text-stone-600 ring-1 ring-stone-300'}`}>{t}</span>)}</div>

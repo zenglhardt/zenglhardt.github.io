@@ -11,7 +11,7 @@ const { title = site.name, description = `${site.name} — ${site.title}` } = As
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="site">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -53,7 +53,7 @@ const { title = site.name, description = `${site.name} — ${site.title}` } = As
       )
     }
   </head>
-  <body class="bg-white font-sans text-stone-800 antialiased">
+  <body class="antialiased">
     <slot />
   </body>
 </html>

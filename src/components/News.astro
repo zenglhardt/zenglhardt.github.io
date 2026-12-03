@@ -1,27 +1,15 @@
 ---
-import { getCollection, render } from 'astro:content';
-
-const items = (await getCollection('news')).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
-);
-const rendered = await Promise.all(items.map(async (item) => ({ item, ...(await render(item)) })));
+import { getCollection, getEntry, render } from 'astro:content';
+const items = (await getCollection('news')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const rendered = await Promise.all(items.map(async (n) => ({ n, pub: n.data.pub && (await getEntry('publications', n.data.pub)), ...(await render(n)) })));
 const fmt = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 ---
-
-<ul class="space-y-3">
-  {
-    rendered.map(({ item, Content }) => (
-      <li class="flex flex-col gap-1 sm:flex-row sm:gap-4">
-        <time
-          datetime={item.data.date.toISOString()}
-          class="w-20 shrink-0 text-sm font-semibold text-stone-500 sm:pt-0.5"
-        >
-          {fmt.format(item.data.date)}
-        </time>
-        <div class="prose prose-stone max-w-none prose-p:my-0 prose-a:text-accent">
-          <Content />
-        </div>
-      </li>
-    ))
-  }
+<ul class="space-y-4">
+  {rendered.map(({ n, pub, Content }) => (
+    <li>
+      <time datetime={n.data.date.toISOString()} class="text-xs font-semibold uppercase opacity-50">{fmt.format(n.data.date)}</time>
+      <div class="prose prose-sm max-w-none leading-snug prose-p:my-0 prose-a:text-primary"><Content /></div>
+      {pub && <a href={`#${pub.id}`} class="link link-primary text-xs">{pub.data.venue} paper ↓</a>}
+    </li>
+  ))}
 </ul>

@@ -1,0 +1,28 @@
+---
+import { Image } from 'astro:assets';
+import headshot from '../assets/headshot.jpg';
+import { site } from '../site';
+const sections = [
+  { href: '#about', label: 'About' },
+  { href: '#news', label: 'News' },
+  { href: '#publications', label: 'Publications' },
+];
+---
+<div class="card border border-base-300 bg-base-100 shadow-sm">
+  <div class="card-body items-center text-center lg:items-start lg:text-left">
+    <Image src={headshot} alt={`Photo of ${site.name}`} width={320} height={320} loading="eager" class="size-36 rounded-full object-cover" />
+    <h1 class="mt-3 font-serif text-2xl font-bold leading-tight">{site.name}</h1>
+    <p class="text-sm opacity-60">{site.pronouns}</p>
+    <p class="mt-1 text-sm">{site.title}</p>
+    {site.affiliation.map((line) => <p class="text-sm opacity-70">{line}</p>)}
+  </div>
+  <ul class="menu w-full px-4 pt-0 pb-4">
+    {site.links.map((l) => (
+      <li><a href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined} rel="noopener">{l.label}</a></li>
+    ))}
+  </ul>
+</div>
+<ul class="menu mt-4 w-full">
+  <li class="menu-title">On this page</li>
+  {sections.map((s) => <li><a href={s.href} data-close-drawer>{s.label}</a></li>)}
+</ul>

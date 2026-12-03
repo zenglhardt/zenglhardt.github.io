@@ -2,81 +2,24 @@
 import { getCollection } from 'astro:content';
 import Publication from './Publication.astro';
 import { tagLabels } from '../site';
-
-const pubs = (await getCollection('publications')).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
-);
-
-// Group by year, newest first.
-const byYear = new Map<number, typeof pubs>();
-for (const pub of pubs) {
-  const year = pub.data.date.getUTCFullYear();
-  byYear.set(year, [...(byYear.get(year) ?? []), pub]);
-}
-
-const filters = [{ key: '', label: 'All' }, ...Object.entries(tagLabels).map(([key, label]) => ({ key, label }))];
+const pubs = (await getCollection('publications')).sort((a, b) => b.data.year - a.data.year || b.data.month - a.data.month);
+const filters = [
+  { key: 'selected', label: 'Selected' },
+  { key: 'all', label: 'All' },
+  ...Object.entries(tagLabels).map(([key, label]) => ({ key, label })),
+];
+// Filtering is plain CSS: the checked radio button hides non-matching papers.
+const css = [
+  `#publications:has(#f-selected:checked) .pub:not([data-selected]){display:none}`,
+  ...Object.keys(tagLabels).map((t) => `#publications:has(#f-${t}:checked) .pub:not([data-tags~="${t}"]){display:none}`),
+].join('\n');
 ---
-
-<div class="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter publications by topic">
-  {
-    filters.map((f, i) => (
-      <button
-        type="button"
-        data-filter={f.key}
-        aria-pressed={i === 0 ? 'true' : 'false'}
-        class="rounded-full border border-stone-300 px-3 py-1 text-sm text-stone-700 transition hover:border-accent aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-white"
-      >
-        {f.label}
-      </button>
-    ))
-  }
+<style is:global set:html={css}></style>
+<form class="mb-5 flex flex-wrap gap-1.5" aria-label="Filter publications">
+  {filters.map((f, i) => (
+    <input class="btn btn-sm btn-soft rounded-full checked:btn-primary" type="radio" name="pubs" id={`f-${f.key}`} aria-label={f.label} checked={i === 0} />
+  ))}
+</form>
+<div class="space-y-4">
+  {pubs.map((pub) => <Publication pub={pub} />)}
 </div>
-
-<div class="space-y-10">
-  {
-    [...byYear].map(([year, items]) => (
-      <section class="year-group" data-year={year}>
-        <h3 class="mb-4 border-b border-stone-200 pb-1 font-serif text-xl font-bold text-stone-900">
-          {year}
-        </h3>
-        <div class="space-y-8">
-          {items.map((pub) => (
-            <Publication pub={pub} />
-          ))}
-        </div>
-      </section>
-    ))
-  }
-</div>
-
-<script>
-  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
-  buttons.forEach((button) => {
-    button.addEventListener('click', () => {
-      const tag = button.dataset.filter ?? '';
-      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
-      document.querySelectorAll<HTMLElement>('.year-group').forEach((group) => {
-        let anyVisible = false;
-        group.querySelectorAll<HTMLElement>('.pub').forEach((pub) => {
-          const show = !tag || (pub.dataset.tags ?? '').split(' ').includes(tag);
-          pub.hidden = !show;
-          anyVisible ||= show;
-        });
-        group.hidden = !anyVisible;
-      });
-    });
-  });
-</script>
-
-<script>
-  // Abstract / Citation / BibTeX toggles: each button shows/hides the panel it controls.
-  document.querySelectorAll<HTMLButtonElement>('[data-panel-toggle]').forEach((button) => {
-    button.addEventListener('click', () => {
-      const panel = document.getElementById(button.getAttribute('aria-controls') ?? '');
-      if (!panel) return;
-      const open = button.getAttribute('aria-expanded') !== 'true';
-      button.setAttribute('aria-expanded', String(open));
-      panel.hidden = !open;
-    });
-  });
-</script>
