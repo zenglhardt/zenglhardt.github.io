@@ -1,10 +1,5 @@
 # News items, newest first. `text` is Markdown. `pub` (optional) links a paper by its key in publications.bib.
 
-- date: 2026-12-01
-  text: >-
-    Presenting Multi-Site PPG, an in-the-wild physiological dataset from emerging multi-site wearables, at the NeurIPS 2026 Datasets and Benchmarks Track!
-  pub: multisite-ppg
-
 - date: 2026-10-26
   text: >-
     Released a live demo of *Thinking While Speaking* in collaboration with Hugging Face! 🤗 Check out the [ConvFill project page](https://convfill.cs.washington.edu/) for the paper, code, models, and data.
