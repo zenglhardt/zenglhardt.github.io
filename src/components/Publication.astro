@@ -19,7 +19,8 @@ const links = [
 ].filter(Boolean) as { label: string; href: string }[];
 // "Venue, Year", unless the venue name already says the year.
 const venue = d.venueFull.includes(String(d.year)) ? d.venueFull : `${d.venueFull}, ${d.year}`;
-const figure = 'overflow-hidden rounded-sm border border-rule bg-surface';
+// Teasers are made 16:10 on white by `npm run teaser`, so they fill this frame edge to edge.
+const figure = 'overflow-hidden rounded-sm border border-rule bg-white';
 // A quiet text toggle: opening it moves it onto its own full-width line below the links.
 const toggle = 'open:order-last open:basis-full';
 const toggleLabel = 'font-mono text-[13px] text-muted hover:text-ink select-none';

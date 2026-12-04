@@ -40,7 +40,7 @@ Other commands:
 | News shown before "Show all" | `NEWS_SHOWN` in `src/site.ts`                 |
 | News                | `src/data/news.yaml` (one file, newest first)          |
 | Publications        | `src/data/publications.bib` (one file)                 |
-| Paper teasers       | `src/assets/teasers/<citation-key>.png` (or .jpg/.webp) |
+| Paper teasers       | `src/assets/teasers/<citation-key>.png`, made with `npm run teaser` |
 | Paper PDFs, CV      | `public/pdfs/`                                         |
 | Name, title, links, topic tags | `src/site.ts`                               |
 | Headshot            | `src/assets/headshot.jpg`                              |
@@ -62,8 +62,13 @@ Other commands:
      video    = {https://...}, project = {https://...}, code = {https://...}, slides = {https://...},
      abstract = {...},                   % write 19\% (escaped) for a percent sign
    ```
-3. Save the teaser as `src/assets/teasers/<key>.png` and the PDF as
-   `public/pdfs/<key>.pdf`. Both are picked up automatically by key.
+3. Make the teaser with `npm run teaser -- path/to/figure.png <key>` and save the
+   PDF as `public/pdfs/<key>.pdf`. Both are picked up automatically by key.
+   The teaser script trims white margins and any box drawn around the figure, then
+   centres it on a white 16:10 canvas, so every teaser fills its frame the same way.
+   Add `--photo` for a photo (fills the frame, cropping the edges) and
+   `--crop left,top,width,height` (source pixels) to use one panel of a busy figure:
+   teasers show at about 176px wide, so one clear panel reads better than a whole figure.
 
 Papers are sorted by `year` and `month`. The build fails with a clear message for mistakes
 like a duplicate key, a missing PDF, an unknown tag, a bad month, `selected` that
