@@ -1,5 +1,19 @@
-_site
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+
+# environment / OS
+.env
+.env.*
 .DS_Store
+.idea/
+.vscode/
 .jekyll
 .jekyll-metadata
 .bundle

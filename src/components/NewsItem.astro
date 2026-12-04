@@ -1,0 +1,21 @@
+---
+// One news entry: date, Markdown text, and an optional link to its paper.
+import type { CollectionEntry } from 'astro:content';
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+interface Props {
+  date: Date;
+  pub?: CollectionEntry<'publications'>;
+  Content: AstroComponentFactory;
+  /** Hidden until "Show all" is pressed. */
+  older?: boolean;
+}
+const { date, pub, Content, older } = Astro.props;
+const fmt = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+---
+<li class:list={['grid grid-cols-1 items-baseline gap-0.5 sm:grid-cols-[96px_1fr] sm:gap-5', { 'news-older': older }]}>
+  <time datetime={date.toISOString().slice(0, 10)} class="font-mono text-[12.5px] tracking-tight tabular-nums text-muted">{fmt.format(date)}</time>
+  <div class="prose-site text-[15.5px] leading-[1.58] sm:text-[16px]">
+    <Content />
+    {pub && <p class="!mt-0.5 text-[14px]"><a href={`/publications/#${pub.id}`} class="link">{pub.data.venue} paper →</a></p>}
+  </div>
+</li>

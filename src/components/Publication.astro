@@ -1,0 +1,121 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { site, externalAttrs } from '../site';
+interface Props {
+  pub: CollectionEntry<'publications'>;
+  eager?: boolean;
+}
+const { pub, eager = false } = Astro.props;
+const d = pub.data;
+// Teasers are found by citation key: src/assets/teasers/<key>.png|jpg|webp
+const teasers = import.meta.glob<{ default: ImageMetadata }>('../assets/teasers/*.{png,jpg,jpeg,webp}', { eager: true });
+const teaser = Object.entries(teasers).find(([p]) => p.split('/').pop()!.replace(/\.\w+$/, '') === pub.id)?.[1].default;
+const links = [
+  // The hosted version (ACM DL, arXiv, SharedIt...) replaces our own PDF copy.
+  d.paper ? { label: 'Paper', href: d.paper } : d.pdf && { label: 'PDF', href: d.pdf },
+  d.video && { label: 'Video', href: d.video },
+  d.project && { label: 'Project', href: d.project },
+  d.code && { label: 'Code', href: d.code },
+  d.slides && { label: 'Slides', href: d.slides },
+  d.doi && !d.paper && !d.pdf && { label: 'DOI', href: `https://doi.org/${d.doi}` },
+].filter(Boolean) as { label: string; href: string }[];
+// "Full Venue (Acronym), Year" — append short venue label when full name doesn't already contain it.
+const shortVenue = d.venue.replace(/\b\d{4}\b/g, '').replace(/\s+/g, ' ').trim();
+const hasShort =
+  !shortVenue ||
+  shortVenue
+    .split(/\s+/)
+    .every((word) => d.venueFull.toLowerCase().includes(word.toLowerCase()));
+const baseVenue = hasShort ? d.venueFull : `${d.venueFull} (${shortVenue})`;
+const venue = baseVenue.includes(String(d.year)) ? baseVenue : `${baseVenue}, ${d.year}`;
+// Teasers are made 16:10 on white by `npm run teaser`, so they fill this frame edge to edge.
+const figure = 'overflow-hidden rounded-md border border-rule bg-white';
+const toggleBtn =
+  'pub-toggle group inline-flex cursor-pointer items-center gap-1 rounded-sm font-mono text-[12.5px] text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 aria-expanded:text-accent';
+const abstractId = `abstract-${pub.id}`;
+const figureId = `figure-${pub.id}`;
+---
+<article
+  id={pub.id}
+  class:list={['pub grid grid-cols-1 items-start', { 'sm:grid-cols-[176px_1fr] sm:gap-7': teaser }]}
+  data-tags={d.tags.join(' ')}
+>
+  {teaser && (
+    <div class:list={[figure, 'mt-1 hidden sm:block']}>
+      <Image
+        src={teaser}
+        alt=""
+        widths={[176, 352]}
+        sizes="(min-width: 640px) 176px, 0px"
+        loading={eager ? 'eager' : 'lazy'}
+        class="aspect-[16/10] w-full object-contain"
+      />
+    </div>
+  )}
+  <div class="min-w-0">
+    <h3 class="text-[18px] font-semibold leading-[1.32] tracking-[-0.015em] sm:text-[19px]">{d.title}</h3>
+    <p class="mt-1.5 text-[15px] leading-snug text-muted">
+      {d.authors.map((a, i) => (
+        <>
+          {a === site.name ? (
+            <span class="whitespace-nowrap font-semibold text-ink underline decoration-rule underline-offset-2">{a}</span>
+          ) : (
+            a
+          )}
+          {d.equal.includes(a) && <sup class="ml-0.5 font-mono text-[11px]">*</sup>}
+          {i < d.authors.length - 1 && ', '}
+        </>
+      ))}
+    </p>
+    <p class="mt-1 text-[14px] italic text-ink/85">{venue}</p>
+    {d.award && (
+      <p class="mt-2">
+        <span class="inline-flex items-center gap-1.5 rounded-sm border border-award-border bg-award-bg px-2 py-0.5 text-[12.5px] font-medium text-award">
+          <svg class="size-3 shrink-0" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M8 1.5l1.9 3.85 4.25.62-3.07 3 .72 4.23L8 11.2l-3.8 2 .72-4.23-3.07-3 4.25-.62L8 1.5z" />
+          </svg>
+          {d.award}
+        </span>
+      </p>
+    )}
+    <div class="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[14px]">
+      {links.map((l) => <a href={l.href} {...externalAttrs(l.href)} class="link font-medium">{l.label}</a>)}
+      {d.abstract && (
+        <button type="button" class={toggleBtn} aria-expanded="false" aria-controls={abstractId}>
+          <svg class="size-3 shrink-0 transition-transform duration-150 group-aria-expanded:rotate-90" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 3.5L10.5 8L6 12.5" />
+          </svg>
+          <span>Abstract</span>
+        </button>
+      )}
+      {teaser && (
+        <button type="button" class:list={[toggleBtn, 'sm:hidden']} aria-expanded="false" aria-controls={figureId}>
+          <svg class="size-3 shrink-0 transition-transform duration-150 group-aria-expanded:rotate-90" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 3.5L10.5 8L6 12.5" />
+          </svg>
+          <span>Figure</span>
+        </button>
+      )}
+    </div>
+    {d.abstract && (
+      <div id={abstractId} class="pub-panel mt-3 rounded-md border border-rule bg-surface/60 px-3.5 py-3 text-[14px] leading-relaxed text-muted [overflow-wrap:anywhere]" hidden>
+        {d.abstract}
+      </div>
+    )}
+    {teaser && (
+      <div id={figureId} class="pub-panel mt-3 sm:hidden" hidden>
+        <div class:list={[figure, 'max-w-[360px]']}>
+          <Image
+            src={teaser}
+            alt=""
+            widths={[360, 680]}
+            sizes="(max-width: 639px) min(360px, 100vw), 0px"
+            loading="lazy"
+            class="aspect-[16/10] w-full object-contain"
+          />
+        </div>
+      </div>
+    )}
+  </div>
+</article>
