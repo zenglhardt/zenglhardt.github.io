@@ -110,3 +110,7 @@ public/             Copied as-is (PDFs, favicons, CNAME)
 every push to `main`. In the repository settings under **Pages**, set
 **Source** to **GitHub Actions** (instead of "Deploy from a branch"), since the
 site is no longer built by Jekyll.
+
+## License
+
+The site source code and layout are licensed under the [MIT License](LICENSE). Personal content—including bio text, headshot, CV, and publication teaser figures—is excluded from the MIT license (all rights reserved, or copyright of the respective publishers).
