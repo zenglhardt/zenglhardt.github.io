@@ -43,7 +43,6 @@ Other commands:
 | Paper teasers       | `src/assets/teasers/<citation-key>.png`, made with `npm run teaser` |
 | Paper PDFs, CV      | `public/pdfs/`                                         |
 | Name, title, links, topic tags | `src/site.ts`                               |
-| Co-authors linked in author lists | `people` in `src/site.ts`              |
 | Headshot            | `src/assets/headshot.jpg`                              |
 | Colors and fonts    | `@theme` in `src/styles/global.css`                    |
 

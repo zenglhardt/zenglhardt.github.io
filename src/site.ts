@@ -16,12 +16,6 @@ export const site = {
   googleAnalyticsId: 'G-3WZ2M727YE',
 };
 
-// Co-authors whose names link to their websites in publication author lists.
-export const people: Record<string, string> = {
-  'Vikram Iyer': 'https://homes.cs.washington.edu/~vsiyer/',
-  'Shwetak Patel': 'https://www.cs.washington.edu/people/faculty/shwetak-patel/',
-};
-
 // Top menu. Pages live in src/pages/; `external` opens a file (the CV PDF).
 export const nav = [
   { href: '/', label: 'About' },

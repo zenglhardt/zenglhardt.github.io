@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import { site, people } from '../site';
+import { site } from '../site';
 interface Props { pub: CollectionEntry<'publications'> }
 const { pub } = Astro.props;
 const d = pub.data;
@@ -42,8 +42,6 @@ const toggleLabel = 'font-mono text-[13px] text-muted hover:text-ink select-none
         <>
           {a === site.name ? (
             <span class="font-semibold text-ink underline decoration-rule underline-offset-2">{a}</span>
-          ) : people[a] ? (
-            <a href={people[a]} class="underline decoration-rule underline-offset-2 transition-colors hover:text-oxblood hover:decoration-oxblood">{a}</a>
           ) : (
             a
           )}
