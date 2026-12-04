@@ -8,12 +8,9 @@ if (!about) throw new Error('Missing src/content/pages/about.md');
 const { Content: About } = await render(about);
 ---
 <Page heading="About Me">
-  <!-- News sits beside the bio on wide screens and below it otherwise. -->
-  <div class="grid gap-8 xl:grid-cols-[1fr_18rem]">
-    <div class="prose max-w-none prose-a:text-primary prose-li:my-1"><About /></div>
-    <section id="news" aria-labelledby="news-heading" class="rounded-box border border-base-300 bg-base-200/50 p-5">
-      <h2 id="news-heading" class="mb-3 text-xs font-semibold uppercase tracking-widest text-primary">News</h2>
-      <div class="max-h-[32rem] overflow-y-auto pr-1" tabindex="0" aria-label="News items"><News /></div>
-    </section>
-  </div>
+  <div class="prose max-w-none prose-a:text-primary prose-li:my-1"><About /></div>
+  <section id="news" aria-labelledby="news-heading" class="border-t border-base-300 pt-6">
+    <h2 id="news-heading" class="mb-4 text-xs font-semibold uppercase tracking-widest text-primary">News</h2>
+    <News />
+  </section>
 </Page>

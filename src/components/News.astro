@@ -1,21 +1,30 @@
 ---
 import { getCollection, getEntry, render } from 'astro:content';
+import NewsItem from './NewsItem.astro';
 const items = (await getCollection('news')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const rendered = await Promise.all(
   items.map(async (n) => {
     const pub = n.data.pub ? await getEntry('publications', n.data.pub) : undefined;
     if (n.data.pub && !pub) throw new Error(`news.yaml: "${n.data.pub}" is not a citation key in publications.bib`);
-    return { n, pub, ...(await render(n)) };
+    return { date: n.data.date, pub, Content: (await render(n)).Content };
   }),
 );
-const fmt = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+// Show the newest few; the rest fold into a native <details> that expands in place.
+const SHOWN = 4;
+const latest = rendered.slice(0, SHOWN);
+const older = rendered.slice(SHOWN);
 ---
 <ul class="space-y-4">
-  {rendered.map(({ n, pub, Content }) => (
-    <li>
-      <time datetime={n.data.date.toISOString()} class="text-xs font-semibold uppercase opacity-50">{fmt.format(n.data.date)}</time>
-      <div class="prose prose-sm max-w-none leading-snug prose-p:my-0 prose-a:text-primary"><Content /></div>
-      {pub && <a href={`/publications/#${pub.id}`} class="link link-primary text-xs">{pub.data.venue} paper →</a>}
-    </li>
-  ))}
+  {latest.map((item) => <NewsItem {...item} />)}
 </ul>
+{older.length > 0 && (
+  <details class="group mt-4">
+    <summary class="btn btn-sm btn-ghost -ml-2 px-2 text-primary">
+      <span class="group-open:hidden">More news ({older.length})</span>
+      <span class="hidden group-open:inline">Show less</span>
+    </summary>
+    <ul class="mt-4 space-y-4">
+      {older.map((item) => <NewsItem {...item} />)}
+    </ul>
+  </details>
+)}
