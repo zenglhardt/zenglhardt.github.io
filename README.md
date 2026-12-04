@@ -35,7 +35,7 @@ Other commands:
 | What                | Where                                                  |
 | ------------------- | ------------------------------------------------------ |
 | Bio / About page    | `src/content/pages/about.md`                           |
-| Contact (on About)  | `src/content/pages/contact.md`                         |
+| Contact page        | `src/content/pages/contact.md`                         |
 | Top menu            | `nav` in `src/site.ts`                                 |
 | News shown before "Show all" | `NEWS_SHOWN` in `src/site.ts`                 |
 | News                | `src/data/news.yaml` (one file, newest first)          |
@@ -91,7 +91,7 @@ src/
   content.config.ts Schemas that validate publications and news
   components/       News, NewsItem, Publication
   layouts/          Every page's frame: <head>, sticky menu, footer, analytics
-  pages/            index (About, News, Contact), publications, 404
+  pages/            index (About + News), publications, contact, 404
   site.ts           Name, title, links, menu, topic filters
   styles/global.css Tailwind setup, fonts, colors
 public/             Copied as-is (PDFs, favicons, CNAME)

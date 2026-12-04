@@ -54,9 +54,10 @@ const updated = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeri
 
     <header class="sticky top-0 z-30 border-b border-rule bg-paper/95 backdrop-blur-sm">
       <div class="mx-auto flex h-12 max-w-[760px] items-center justify-between gap-4 px-5 sm:h-14 sm:px-6">
-        <a href="/" class="whitespace-nowrap font-serif text-[18px] font-medium tracking-[-0.01em] transition-colors hover:text-oxblood sm:text-[19px]">{site.name}</a>
-        <nav aria-label="Main">
-          <ul class="flex items-center gap-5 text-[15px] sm:gap-7">
+        <!-- Phones have no room for the name beside four menu items; the page itself shows it. -->
+        <a href="/" class="hidden whitespace-nowrap font-serif text-[18px] font-medium tracking-[-0.01em] transition-colors hover:text-oxblood sm:inline sm:text-[19px]">{site.name}</a>
+        <nav aria-label="Main" class="w-full sm:w-auto">
+          <ul class="flex items-center justify-between text-[15px] sm:justify-start sm:gap-7">
             {nav.map((item) => {
               const active = !item.external && here === item.href;
               return (
