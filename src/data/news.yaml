@@ -1,48 +1,18 @@
 # News items, newest first. `text` is Markdown. `pub` (optional) links a paper by its key in publications.bib.
 
-- date: 2026-11-02
-  text: >-
-    ElectroGnome, our work on limb-agnostic synchronous gestures using electric-field sensing, is out at UIST 2026!
-  pub: electrognome-uist26
-
-- date: 2026-10-27
-  text: >-
-    Presenting *Thinking While Speaking* at EMNLP 2026 in Budapest! Come find us at the ConvFill poster. 🇭🇺
-  pub: thinking-while-speaking
-
 - date: 2026-10-26
   text: >-
     Released a live demo of *Thinking While Speaking* in collaboration with Hugging Face! 🤗 Check out the [ConvFill project page](https://convfill.cs.washington.edu/) for the paper, code, models, and data.
+
+- date: 2026-10-25
+  text: >-
+    Heading to EMNLP 2026 in Budapest to present *Thinking While Speaking*! Come find us at the ConvFill poster. 🇭🇺
+  pub: thinking-while-speaking
 
 - date: 2026-09-26
   text: >-
     Multi-Site PPG, an in-the-wild physiological dataset from emerging multi-site wearables, was accepted to the NeurIPS 2026 Datasets and Benchmarks Track!
   pub: multisite-ppg
-
-- date: 2026-08-20
-  text: >-
-    *Thinking While Speaking: Inference-Time Knowledge Transfer for Responsive and Intelligent Conversational Voice Agents* was accepted to Findings of EMNLP 2026! ConvFill lets a small on-device model respond instantly while a frontier model reasons in the background.
-  pub: thinking-while-speaking
-
-- date: 2026-06-15
-  text: >-
-    Our work on estimating the carbon footprint of electronics with multimodal AI agents is now published in *Nature Electronics*!
-  pub: lca-agents-natelec
-
-- date: 2025-11-10
-  text: >-
-    New preprint! *SnappyMeal* is a multimodal AI food logging app, evaluated in a longitudinal field study.
-  pub: snappymeal
-
-- date: 2025-10-20
-  text: >-
-    *Set Phasers to Stun* is at IROS 2025! The full paper on beaming power and control to mobile robots with laser light. 🔦🤖
-  pub: phaser-iros25
-
-- date: 2025-09-15
-  text: >-
-    *Living Sustainability: In-Context Interactive Environmental Impact Communication* was published in IMWUT and presented at UbiComp 2025.
-  pub: living-sustainability
 
 - date: 2025-06-16
   text: >-
