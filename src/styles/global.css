@@ -75,10 +75,7 @@ html {
   }
 }
 
-/* Leave room for the sticky header when jumping to a paper (#key). */
-.pub {
-  scroll-margin-top: 5rem;
-}
+/* Highlight a paper when jumped to by anchor (#key). */
 .pub:target {
   margin-inline: -0.75rem;
   padding: 0.75rem;
