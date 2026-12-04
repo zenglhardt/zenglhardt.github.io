@@ -19,9 +19,9 @@ export interface ProfileLink {
 }
 
 export interface SiteConfigInput {
-  /** Production site URL (origin, or full URL for canonical/OG/sitemap/robots). */
+  /** Production site URL (origin, or full URL for canonical/OG/sitemap/robots). Can be overridden at build time via `SITE_URL`. */
   url: string;
-  /** Deployment base path: '/' for user/custom-domain sites, '/repo-name' for GitHub project pages. */
+  /** Deployment base path: '/' for user/custom-domain sites, '/repo-name' for GitHub project pages. Can be overridden at build time via `SITE_BASE`. */
   base?: string;
 
   profile: {
@@ -153,7 +153,11 @@ function assert(condition: unknown, message: string): asserts condition {
 /** Validate user configuration and fill in sensible defaults for all optional fields. */
 export function defineSiteConfig(input: SiteConfigInput): SiteConfig {
   assert(input && typeof input === 'object', 'config must be an object');
-  assert(typeof input.url === 'string' && /^https?:\/\/.+/.test(input.url.trim()), '`url` must be a valid http(s) URL');
+  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
+  const rawUrl = env?.SITE_URL?.trim() || input.url;
+  const rawBase = env?.SITE_BASE?.trim() || input.base;
+
+  assert(typeof rawUrl === 'string' && /^https?:\/\/.+/.test(rawUrl.trim()), '`url` must be a valid http(s) URL');
   assert(input.profile && typeof input.profile.name === 'string' && input.profile.name.trim().length > 0, '`profile.name` is required');
   assert(Array.isArray(input.nav), '`nav` must be an array of { label, href, external? } items');
 
@@ -176,7 +180,7 @@ export function defineSiteConfig(input: SiteConfigInput): SiteConfig {
   }
 
   const name = input.profile.name.trim();
-  const base = normalizeBase(input.base);
+  const base = normalizeBase(rawBase);
   const photo = input.profile.photo === undefined ? 'headshot.jpg' : input.profile.photo;
   const ogImage = input.seo?.ogImage === undefined ? photo : input.seo.ogImage;
   const authorNames =
@@ -187,7 +191,7 @@ export function defineSiteConfig(input: SiteConfigInput): SiteConfig {
   const defaultDescription = [name, input.profile.title, input.profile.affiliation].filter(Boolean).join(' — ');
 
   return {
-    url: input.url.trim().replace(/\/+$/, ''),
+    url: rawUrl.trim().replace(/\/+$/, ''),
     base,
     profile: {
       name,
