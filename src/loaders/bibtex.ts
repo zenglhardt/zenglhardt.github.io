@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import type { Loader } from 'astro/loaders';
 import { initSync, parse } from '@retorquere/bibtex-parser';
 
-export const SITE_FIELDS = ['venue', 'tags', 'selected', 'equal', 'award', 'pdf', 'video', 'project', 'code', 'slides', 'abstract'];
+export const SITE_FIELDS = ['venue', 'tags', 'selected', 'equal', 'award', 'pdf', 'paper', 'video', 'project', 'code', 'slides', 'abstract'];
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const strip = (s: string) => s.replace(/[{}]/g, '').trim();
 
@@ -95,6 +95,7 @@ export function parseBib(file: string, root: string) {
       selected: /^true$/i.test(v.selected ?? ''),
       award: v.award,
       pdf,
+      paper: v.paper,
       video: v.video,
       project: v.project,
       code: v.code,

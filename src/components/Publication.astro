@@ -9,12 +9,13 @@ const d = pub.data;
 const teasers = import.meta.glob<{ default: ImageMetadata }>('../assets/teasers/*.{png,jpg,jpeg,webp}', { eager: true });
 const teaser = Object.entries(teasers).find(([p]) => p.split('/').pop()!.replace(/\.\w+$/, '') === pub.id)?.[1].default;
 const links = [
-  d.pdf && { label: 'PDF', href: d.pdf },
+  // The hosted version (ACM DL, arXiv, SharedIt...) replaces our own PDF copy.
+  d.paper ? { label: 'Paper', href: d.paper } : d.pdf && { label: 'PDF', href: d.pdf },
   d.video && { label: 'Video', href: d.video },
   d.project && { label: 'Project', href: d.project },
   d.code && { label: 'Code', href: d.code },
   d.slides && { label: 'Slides', href: d.slides },
-  d.doi && !d.pdf && { label: 'DOI', href: `https://doi.org/${d.doi}` },
+  d.doi && !d.paper && !d.pdf && { label: 'DOI', href: `https://doi.org/${d.doi}` },
 ].filter(Boolean) as { label: string; href: string }[];
 // "Venue, Year", unless the venue name already says the year.
 const venue = d.venueFull.includes(String(d.year)) ? d.venueFull : `${d.venueFull}, ${d.year}`;
