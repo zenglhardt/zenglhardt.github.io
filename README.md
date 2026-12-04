@@ -1,6 +1,6 @@
 # zachary.englhardt.com
 
-Personal website built with [Astro](https://astro.build), [Tailwind CSS](https://tailwindcss.com) and [daisyUI](https://daisyui.com).
+Personal website built with [Astro](https://astro.build), [Tailwind CSS](https://tailwindcss.com), with self-hosted Newsreader and Source Sans 3 fonts from [Fontsource](https://fontsource.org).
 The live site is at [zachary.englhardt.com](https://zachary.englhardt.com).
 
 ## Running locally
@@ -35,15 +35,16 @@ Other commands:
 | What                | Where                                                  |
 | ------------------- | ------------------------------------------------------ |
 | Bio / About page    | `src/content/pages/about.md`                           |
-| Contact page        | `src/content/pages/contact.md`                         |
+| Contact (on About)  | `src/content/pages/contact.md`                         |
 | Top menu            | `nav` in `src/site.ts`                                 |
+| News shown before "Show all" | `NEWS_SHOWN` in `src/site.ts`                 |
 | News                | `src/data/news.yaml` (one file, newest first)          |
 | Publications        | `src/data/publications.bib` (one file)                 |
 | Paper teasers       | `src/assets/teasers/<citation-key>.png` (or .jpg/.webp) |
 | Paper PDFs, CV      | `public/pdfs/`                                         |
 | Name, title, links, topic tags | `src/site.ts`                               |
 | Headshot            | `src/assets/headshot.jpg`                              |
-| Colors              | daisyUI theme in `src/styles/global.css`               |
+| Colors and fonts    | `@theme` in `src/styles/global.css`                    |
 
 ### Adding a paper
 
@@ -55,7 +56,6 @@ Other commands:
    ```bibtex
      venue    = {MobiCom 2023},          % short label shown on the site
      tags     = {hardware, ai},          % keys from tagLabels in src/site.ts
-     selected = {true},                  % show under the default "Selected" filter
      equal    = {Johnson and Englhardt}, % last names of equal-contribution authors
      award    = {Best Paper},
      pdf      = {other-name.pdf},        % only if the PDF isn't public/pdfs/<key>.pdf
@@ -65,7 +65,7 @@ Other commands:
 3. Save the teaser as `src/assets/teasers/<key>.png` and the PDF as
    `public/pdfs/<key>.pdf`. Both are picked up automatically by key.
 
-Papers are sorted by `year` and `month`. The "BibTeX" button on the site shows the
+Papers are sorted by `year` and `month`. The "BibTeX" toggle on the site shows the
 entry without the site fields. The build fails with a clear message for mistakes
 like a duplicate key, a missing PDF, an unknown tag, a bad month, `selected` that
 isn't true/false, or an `equal` name that doesn't match exactly one author.
@@ -89,12 +89,11 @@ src/
   loaders/          Code that reads those two files into Astro collections
   content/pages/    The bio and contact text (Markdown)
   content.config.ts Schemas that validate publications and news
-  components/       Profile, News, Publications, Publication
-  layouts/          HTML shell (<head>, fonts, analytics)
-  layouts/Page.astro Shared frame: profile sidebar + top menu
-  pages/            index (About + News), publications, contact
-  site.ts           Profile info and topic tags
-  styles/global.css Tailwind + daisyUI setup and theme
+  components/       News, NewsItem, Publication
+  layouts/          Every page's frame: <head>, sticky menu, footer, analytics
+  pages/            index (About, News, Contact), publications, 404
+  site.ts           Name, title, links, menu, topic filters
+  styles/global.css Tailwind setup, fonts, colors
 public/             Copied as-is (PDFs, favicons, CNAME)
 ```
 

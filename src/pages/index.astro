@@ -1,16 +1,58 @@
 ---
+import { Image } from 'astro:assets';
 import { getEntry, render } from 'astro:content';
-import Page from '../layouts/Page.astro';
+import Layout from '../layouts/Layout.astro';
 import News from '../components/News.astro';
+import headshot from '../assets/headshot.jpg';
+import { site } from '../site';
 
-const about = await getEntry('pages', 'about');
-if (!about) throw new Error('Missing src/content/pages/about.md');
-const { Content: About } = await render(about);
+const page = async (id: string) => {
+  const entry = await getEntry('pages', id);
+  if (!entry) throw new Error(`Missing src/content/pages/${id}.md`);
+  return (await render(entry)).Content;
+};
+const About = await page('about');
+const Contact = await page('contact');
 ---
-<Page heading="About Me">
-  <div class="prose max-w-none prose-a:text-primary prose-li:my-1"><About /></div>
-  <section id="news" aria-labelledby="news-heading" class="border-t border-base-300 pt-6">
-    <h2 id="news-heading" class="mb-4 text-xs font-semibold uppercase tracking-widest text-primary">News</h2>
-    <News />
-  </section>
-</Page>
+<Layout>
+  <div class="max-w-[680px]">
+    <!-- Identity. Phones: small photo beside name and title, links on a full-width row below.
+         Wider screens: photo on the right, beside name, title and links. -->
+    <section aria-label="Introduction" class="grid grid-cols-[68px_1fr] items-center gap-x-4 border-b border-rule pb-6 sm:grid-cols-[1fr_128px] sm:items-start sm:gap-x-10 sm:pb-8">
+      <Image
+        src={headshot}
+        alt={`Photo of ${site.name}`}
+        width={320}
+        loading="eager"
+        class="col-start-1 row-start-1 size-[68px] rounded-sm border border-rule bg-surface object-cover sm:col-start-2 sm:row-span-2 sm:h-[152px] sm:w-[128px]"
+      />
+      <div class="col-start-2 row-start-1 min-w-0 sm:col-start-1">
+        <h1 class="font-serif text-[28px] font-medium leading-[1.15] tracking-[-0.015em] sm:text-[38px]">{site.name}</h1>
+        <p class="mt-1 text-[15px] leading-snug text-muted sm:mt-2 sm:text-[16.5px]">
+          {site.title}<br />{site.affiliation}
+        </p>
+      </div>
+      <ul class="col-span-2 mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14.5px] sm:col-span-1 sm:col-start-1 sm:row-start-2 sm:mt-4 sm:self-start sm:text-[15px]">
+        {site.links.map((l, i) => (
+          <>
+            {i > 0 && <li class="select-none text-rule" aria-hidden="true">/</li>}
+            <li><a href={l.href} class="link">{l.label}</a></li>
+          </>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-label="About" class="prose-site pt-6 sm:pt-8">
+      <About />
+    </section>
+
+    <section aria-labelledby="news-heading" class="mt-10 border-t border-rule pt-8 sm:mt-12">
+      <News />
+    </section>
+
+    <section aria-labelledby="contact-heading" class="mt-12 border-t border-rule pt-8">
+      <h2 id="contact-heading" class="mb-2 font-serif text-[20px] font-medium">Contact</h2>
+      <div class="prose-site text-[15.5px] leading-relaxed text-muted"><Contact /></div>
+    </section>
+  </div>
+</Layout>

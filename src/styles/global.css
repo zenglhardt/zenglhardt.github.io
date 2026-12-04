@@ -1,47 +1,92 @@
 @import 'tailwindcss';
-@plugin '@tailwindcss/typography';
-@plugin 'daisyui' {
-  themes: false;
-}
+@import '@fontsource-variable/newsreader/opsz.css';
+@import '@fontsource-variable/newsreader/opsz-italic.css';
+@import '@fontsource-variable/source-sans-3/wght.css';
+@import '@fontsource-variable/source-sans-3/wght-italic.css';
 
-/* One light theme in UW purple. Change colors here. */
-@plugin 'daisyui/theme' {
-  name: 'site';
-  default: true;
-  color-scheme: light;
-  --color-base-100: #ffffff;
-  --color-base-200: #f7f6f9;
-  --color-base-300: #e7e5ec;
-  --color-base-content: #29262f;
-  --color-primary: #4b2e83;
-  --color-primary-content: #ffffff;
-  --color-secondary: #85754d;
-  --color-secondary-content: #ffffff;
-  --color-accent: #b7a57a;
-  --color-accent-content: #1d1a22;
-  --color-neutral: #2e2a36;
-  --color-neutral-content: #ffffff;
-  --radius-box: 0.75rem;
-  --radius-field: 0.5rem;
-  --radius-selector: 1rem;
-}
-
+/* Colors and fonts. Change them here; Tailwind turns each into utilities
+   such as bg-paper, text-oxblood, border-rule and font-serif. */
 @theme {
-  --font-serif: 'Merriweather', ui-serif, Georgia, serif;
+  --color-paper: #faf8f5;
+  --color-surface: #f2efe9;
+  --color-rule: #dfd9ce;
+  --color-ink: #1c1917;
+  --color-muted: #57534e;
+  --color-oxblood: #8b2635;
+  --color-ochre: #7c4a03;
+  --color-ochre-bg: #fdf3e3;
+  --color-ochre-border: #dfba7d;
+
+  --font-serif: 'Newsreader Variable', Georgia, Cambria, 'Times New Roman', serif;
+  --font-sans: 'Source Sans 3 Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
+html {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
   }
 }
-/* Leave a little space above a paper when jumping to it from a link. */
-.pub {
-  scroll-margin-top: 1.5rem;
-}
-/* Without :has() support the filters can't work, so hide them and show every paper. */
-@supports not selector(:has(*)) {
-  .pub-filter {
-    display: none;
+
+/* The site's one link style: oxblood text with a faint underline that darkens on hover. */
+@utility link {
+  color: var(--color-oxblood);
+  text-decoration: underline;
+  text-decoration-color: rgb(139 38 53 / 0.35);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-color 150ms ease;
+  &:hover {
+    text-decoration-color: var(--color-oxblood);
   }
+}
+
+/* Markdown text (bio, contact, news items). */
+@utility prose-site {
+  & > * + * {
+    margin-top: 1rem;
+  }
+  & a {
+    @apply link;
+  }
+  & ol {
+    list-style: decimal;
+    padding-left: 1.4rem;
+  }
+  & ul {
+    list-style: disc;
+    padding-left: 1.4rem;
+  }
+  & li + li {
+    margin-top: 0.6rem;
+  }
+  & li::marker {
+    color: var(--color-muted);
+  }
+}
+
+/* <details> without the browser's default triangle. */
+summary {
+  list-style: none;
+  cursor: pointer;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Leave room for the sticky header when jumping to a paper (#key). */
+.pub {
+  scroll-margin-top: 5rem;
+}
+.pub:target h3 {
+  background: var(--color-ochre-bg);
+}
+
+/* News: older items are hidden only once the script that can show them has run. */
+.js .news:not(.news-open) .news-older {
+  display: none;
 }

@@ -1,30 +1,65 @@
 ---
+// News from src/data/news.yaml, newest first. The newest NEWS_SHOWN items are
+// always visible; "Show all" (below the list) reveals the rest. Without
+// JavaScript every item is shown.
 import { getCollection, getEntry, render } from 'astro:content';
 import NewsItem from './NewsItem.astro';
+import { NEWS_SHOWN } from '../site';
+
 const items = (await getCollection('news')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const rendered = await Promise.all(
   items.map(async (n) => {
     const pub = n.data.pub ? await getEntry('publications', n.data.pub) : undefined;
     if (n.data.pub && !pub) throw new Error(`news.yaml: "${n.data.pub}" is not a citation key in publications.bib`);
-    return { date: n.data.date, pub, Content: (await render(n)).Content };
+    return { id: n.id, date: n.data.date, pub, Content: (await render(n)).Content };
   }),
 );
-// Show the newest few; the rest fold into a native <details> that expands in place.
-const SHOWN = 4;
-const latest = rendered.slice(0, SHOWN);
-const older = rendered.slice(SHOWN);
+const total = rendered.length;
+const extra = total > NEWS_SHOWN;
 ---
-<ul class="space-y-4">
-  {latest.map((item) => <NewsItem {...item} />)}
-</ul>
-{older.length > 0 && (
-  <details class="group mt-4">
-    <summary class="btn btn-sm btn-ghost -ml-2 px-2 text-primary">
-      <span class="group-open:hidden">More news ({older.length})</span>
-      <span class="hidden group-open:inline">Show less</span>
-    </summary>
-    <ul class="mt-4 space-y-4">
-      {older.map((item) => <NewsItem {...item} />)}
-    </ul>
-  </details>
-)}
+<div class="news" id="news">
+  <div class="mb-5 flex items-baseline justify-between gap-4">
+    <h2 id="news-heading" class="font-serif text-[22px] font-medium tracking-[-0.01em] sm:text-[24px]">News</h2>
+    {extra && (
+      <span class="news-count font-mono text-[12px] tabular-nums text-muted" data-short={`Showing ${NEWS_SHOWN} of ${total}`} data-long={`Showing all ${total}`}>
+        Showing all {total}
+      </span>
+    )}
+  </div>
+  <ol class="space-y-4 sm:space-y-3.5">
+    {rendered.map((item, i) => <NewsItem {...item} older={i >= NEWS_SHOWN} />)}
+  </ol>
+  {extra && (
+    <button
+      type="button"
+      class="news-toggle link mt-5 hidden rounded-sm text-[14.5px] font-medium focus-visible:outline-2 focus-visible:outline-oxblood/40"
+      aria-expanded="false"
+      data-short={`Show all ${total} updates`}
+      data-long="Show fewer updates"
+    >
+      Show all {total} updates
+    </button>
+  )}
+</div>
+
+<script>
+  const news = document.getElementById('news');
+  const button = news?.querySelector<HTMLButtonElement>('.news-toggle');
+  const count = news?.querySelector<HTMLElement>('.news-count');
+  if (news && button && count) {
+    const update = () => {
+      const open = news.classList.contains('news-open');
+      button.textContent = open ? button.dataset.long! : button.dataset.short!;
+      button.setAttribute('aria-expanded', String(open));
+      count.textContent = open ? count.dataset.long! : count.dataset.short!;
+    };
+    button.classList.remove('hidden');
+    button.addEventListener('click', () => {
+      const wasOpen = news.classList.toggle('news-open') === false;
+      update();
+      // After collapsing, keep the button in view instead of leaving the reader far below it.
+      if (wasOpen) button.scrollIntoView({ block: 'nearest' });
+    });
+    update();
+  }
+</script>

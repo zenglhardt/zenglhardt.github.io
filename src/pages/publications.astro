@@ -1,9 +1,74 @@
 ---
-import Page from '../layouts/Page.astro';
-import Publications from '../components/Publications.astro';
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Publication from '../components/Publication.astro';
+import { site, tagLabels } from '../site';
+
+const pubs = (await getCollection('publications')).sort((a, b) => b.data.year - a.data.year || b.data.month - a.data.month);
+const years = [...new Set(pubs.map((p) => p.data.year))];
+const filters = [
+  { key: 'all', label: 'All', count: pubs.length },
+  ...Object.entries(tagLabels).map(([key, label]) => ({ key, label, count: pubs.filter((p) => p.data.tags.includes(key)).length })),
+].filter((f) => f.count > 0);
+const hasEqual = pubs.some((p) => p.data.equal.length > 0);
 ---
-<Page heading="Publications">
-  <section id="publications" aria-label="Publications">
-    <Publications />
-  </section>
-</Page>
+<Layout title="Publications" description={`Publications by ${site.name}`}>
+  <header class="border-b border-rule pb-6">
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
+      <h1 class="font-serif text-[30px] font-medium leading-[1.15] tracking-[-0.015em] sm:text-[36px]">Publications</h1>
+      <p class="text-[14px] text-muted">
+        {hasEqual && <><span class="font-mono text-ink">*</span> Equal contribution · </>}
+        <a href={site.scholar} class="link">Google Scholar</a>
+      </p>
+    </div>
+    <!-- Topic filter. Shown only once the script below is running; without it every paper is listed. -->
+    <div id="topic-filters" class="mt-5 hidden flex-wrap items-center gap-x-5 gap-y-2 text-[14.5px]" role="group" aria-label="Filter publications by topic">
+      {filters.map((f, i) => (
+        <button
+          type="button"
+          data-tag={f.key}
+          aria-pressed={i === 0 ? 'true' : 'false'}
+          class="border-b-2 border-transparent pb-1 text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-oxblood/40 aria-pressed:border-oxblood aria-pressed:font-medium aria-pressed:text-ink"
+        >
+          {f.label} <span class="ml-0.5 font-mono text-[11.5px] text-muted">{f.count}</span>
+        </button>
+      ))}
+    </div>
+  </header>
+
+  <div id="publications" class="divide-y divide-rule">
+    {years.map((year) => (
+      <section aria-labelledby={`year-${year}`} class="year py-7 sm:py-9">
+        <h2 id={`year-${year}`} class="mb-5 font-mono text-[13px] font-medium uppercase tracking-[0.08em] tabular-nums text-muted sm:mb-6">{year}</h2>
+        <div class="space-y-8 sm:space-y-9">
+          {pubs.filter((p) => p.data.year === year).map((pub) => <Publication pub={pub} />)}
+        </div>
+      </section>
+    ))}
+  </div>
+</Layout>
+
+<script>
+  // Topic filter: hide papers without the chosen tag, and years left empty.
+  // The choice is kept in the URL (?topic=health) so a filtered list can be shared.
+  const bar = document.getElementById('topic-filters')!;
+  const buttons = [...bar.querySelectorAll<HTMLButtonElement>('button')];
+  const papers = [...document.querySelectorAll<HTMLElement>('#publications .pub')];
+  const years = [...document.querySelectorAll<HTMLElement>('#publications .year')];
+
+  function show(tag: string) {
+    if (!buttons.some((b) => b.dataset.tag === tag)) tag = 'all';
+    for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.tag === tag));
+    for (const p of papers) p.hidden = tag !== 'all' && !p.dataset.tags!.split(' ').includes(tag);
+    for (const y of years) y.hidden = !y.querySelector('.pub:not([hidden])');
+    const url = new URL(location.href);
+    if (tag === 'all') url.searchParams.delete('topic');
+    else url.searchParams.set('topic', tag);
+    history.replaceState(null, '', url);
+  }
+
+  for (const b of buttons) b.addEventListener('click', () => show(b.dataset.tag!));
+  bar.classList.replace('hidden', 'flex');
+  // A link to one paper (#key) shows the full list so that paper is visible.
+  show(location.hash ? 'all' : new URLSearchParams(location.search).get('topic') ?? 'all');
+</script>

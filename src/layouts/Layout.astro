@@ -1,25 +1,31 @@
 ---
+// Every page: <head>, the sticky one-row menu, the page body, and the footer.
 import '../styles/global.css';
-import { site } from '../site';
+import { site, nav } from '../site';
 
 interface Props {
+  /** Page name for the browser tab; omit on the home page. */
   title?: string;
   description?: string;
 }
-
-const { title = site.name, description = `${site.name} — ${site.title}` } = Astro.props;
+const { title, description = `${site.name}, ${site.title}, ${site.affiliation}` } = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : site.name;
+const here = Astro.url.pathname.replace(/\/?$/, '/');
+const updated = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' }).format(new Date());
 ---
 
 <!doctype html>
-<html lang="en" data-theme="site">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta property="og:title" content={title} />
+    <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <!-- Lets the CSS hide things (older news) that only a script can show again. -->
+    <script is:inline>document.documentElement.classList.add('js');</script>
 
     <link rel="icon" href="/favicon/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png" />
@@ -27,20 +33,10 @@ const { title = site.name, description = `${site.name} — ${site.title}` } = As
     <link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png" />
     <link rel="manifest" href="/favicon/site.webmanifest" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap"
-      rel="stylesheet"
-    />
-
     {
       site.googleAnalyticsId && (
         <>
-          <script
-            async
-            src={`https://www.googletagmanager.com/gtag/js?id=${site.googleAnalyticsId}`}
-          />
+          <script async src={`https://www.googletagmanager.com/gtag/js?id=${site.googleAnalyticsId}`} />
           <script is:inline define:vars={{ id: site.googleAnalyticsId }}>
             window.dataLayer = window.dataLayer || [];
             function gtag() {
@@ -53,7 +49,51 @@ const { title = site.name, description = `${site.name} — ${site.title}` } = As
       )
     }
   </head>
-  <body class="antialiased">
-    <slot />
+  <body class="flex min-h-screen flex-col bg-paper font-sans text-[16.5px] leading-[1.65] text-ink selection:bg-ochre-bg sm:text-[17px]">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-40 focus:bg-paper focus:px-2">Skip to content</a>
+
+    <header class="sticky top-0 z-30 border-b border-rule bg-paper/95 backdrop-blur-sm">
+      <div class="mx-auto flex h-12 max-w-[760px] items-center justify-between gap-4 px-5 sm:h-14 sm:px-6">
+        <a href="/" class="whitespace-nowrap font-serif text-[18px] font-medium tracking-[-0.01em] transition-colors hover:text-oxblood sm:text-[19px]">{site.name}</a>
+        <nav aria-label="Main">
+          <ul class="flex items-center gap-5 text-[15px] sm:gap-7">
+            {nav.map((item) => {
+              const active = !item.external && here === item.href;
+              return (
+                <li>
+                  <a
+                    href={item.href}
+                    aria-current={active ? 'page' : undefined}
+                    class:list={[
+                      'relative inline-flex items-center gap-0.5 py-3.5 transition-colors hover:text-oxblood sm:py-4',
+                      active ? 'font-medium text-ink' : 'text-muted',
+                    ]}
+                  >
+                    {item.label}
+                    {item.external && (
+                      <svg class="size-3.5 opacity-75" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <path d="M5 11L11 5M11 5H6.5M11 5V9.5" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    )}
+                    {active && <span class="absolute inset-x-0 bottom-0 h-0.5 bg-oxblood" />}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="mx-auto w-full max-w-[760px] flex-1 px-5 pt-7 pb-20 sm:px-6 sm:pt-12">
+      <slot />
+    </main>
+
+    <footer class="border-t border-rule">
+      <div class="mx-auto flex max-w-[760px] flex-col justify-between gap-1 px-5 py-6 text-[13.5px] text-muted sm:flex-row sm:items-center sm:px-6">
+        <span>© {new Date().getFullYear()} {site.name}</span>
+        <span class="font-mono text-[12px]">Updated {updated}</span>
+      </div>
+    </footer>
   </body>
 </html>

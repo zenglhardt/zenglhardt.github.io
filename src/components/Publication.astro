@@ -14,36 +14,70 @@ const links = [
   d.project && { label: 'Project', href: d.project },
   d.code && { label: 'Code', href: d.code },
   d.slides && { label: 'Slides', href: d.slides },
+  d.doi && !d.pdf && { label: 'DOI', href: `https://doi.org/${d.doi}` },
 ].filter(Boolean) as { label: string; href: string }[];
+// "Venue, Year", unless the venue name already says the year.
+const venue = d.venueFull.includes(String(d.year)) ? d.venueFull : `${d.venueFull}, ${d.year}`;
+const figure = 'overflow-hidden rounded-sm border border-rule bg-surface';
+// A quiet text toggle: opening it moves it onto its own full-width line below the links.
+const toggle = 'open:order-last open:basis-full';
+const toggleLabel = 'font-mono text-[13px] text-muted hover:text-ink select-none';
 ---
-<article id={pub.id} class="pub card border border-base-300 bg-base-100 shadow-sm sm:card-side" data-tags={d.tags.join(' ')} data-selected={d.selected ? '' : undefined}>
+<article
+  id={pub.id}
+  class:list={['pub grid grid-cols-1 items-start', { 'sm:grid-cols-[176px_1fr] sm:gap-7': teaser }]}
+  data-tags={d.tags.join(' ')}
+>
   {teaser && (
-    <figure class="shrink-0 items-start bg-base-200 p-3 sm:w-52">
-      <Image src={teaser} alt="" width={448} class="aspect-[16/10] w-full rounded object-contain" />
-    </figure>
+    <div class:list={[figure, 'mt-1 hidden sm:block']}>
+      <Image src={teaser} alt="" width={352} class="aspect-[16/10] w-full object-contain" />
+    </div>
   )}
-  <div class="card-body gap-1.5 p-5">
-    <div class="flex flex-wrap gap-1.5">
-      <span class="badge badge-soft badge-primary badge-sm font-semibold" title={d.venueFull}>{d.venue}</span>
-      {d.award && <span class="badge badge-soft badge-warning badge-sm font-semibold">{d.award}</span>}
-    </div>
-    <h3 class="card-title text-base leading-snug">{d.title}</h3>
-    <p class="text-sm opacity-70">
-      {d.authors.map((a, i) => (<>{a === site.name ? <strong class="opacity-100">{a}</strong> : a}{d.equal.includes(a) && '*'}{i < d.authors.length - 1 && ', '}</>))}
+  <div class="min-w-0">
+    <h3 class="font-serif text-[19px] font-medium leading-[1.3] sm:text-[20.5px]">{d.title}</h3>
+    <p class="mt-1.5 text-[15px] leading-snug text-muted">
+      {d.authors.map((a, i) => (
+        <>
+          {a === site.name ? <span class="font-semibold text-ink underline decoration-rule underline-offset-2">{a}</span> : a}
+          {d.equal.includes(a) && <sup class="ml-0.5 font-mono text-[11px]">*</sup>}
+          {i < d.authors.length - 1 && ', '}
+        </>
+      ))}
     </p>
-    <div class="mt-1 flex flex-wrap gap-1.5">
-      {links.map((l) => <a href={l.href} target="_blank" rel="noopener" class="btn btn-xs btn-outline btn-primary">{l.label}</a>)}
-    </div>
-    {d.abstract && (
-      <details class="collapse collapse-arrow mt-1 bg-base-200">
-        <summary class="collapse-title min-h-0 py-2 text-sm font-medium">Abstract</summary>
-        <div class="collapse-content text-sm opacity-80"><p>{d.abstract}</p></div>
-      </details>
+    <p class="mt-1 font-serif text-[14.5px] italic text-ink/90">{venue}</p>
+    {d.award && (
+      <p class="mt-2">
+        <span class="inline-flex items-center gap-1.5 rounded-sm border border-ochre-border bg-ochre-bg px-2 py-0.5 text-[12.5px] font-medium text-ochre">
+          <svg class="size-3 shrink-0" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M8 1.5l1.9 3.85 4.25.62-3.07 3 .72 4.23L8 11.2l-3.8 2 .72-4.23-3.07-3 4.25-.62L8 1.5z" />
+          </svg>
+          {d.award}
+        </span>
+      </p>
     )}
-    <details class="collapse collapse-arrow bg-base-200">
-      <summary class="collapse-title min-h-0 py-2 text-sm font-medium">BibTeX</summary>
-      <div class="collapse-content"><pre class="overflow-x-auto text-xs">{d.bibtex}</pre></div>
-    </details>
-    {d.equal.length > 0 && <p class="text-xs opacity-50">* Equal contribution</p>}
+    <div class="mt-2.5 flex flex-wrap items-baseline gap-x-3.5 gap-y-1.5 text-[14px]">
+      {links.map((l) => <a href={l.href} class="link font-medium">{l.label}</a>)}
+      {d.abstract && (
+        <details class={toggle}>
+          <summary class={toggleLabel}>Abstract</summary>
+          <p class="mt-2 text-[14.5px] leading-relaxed text-muted">{d.abstract}</p>
+        </details>
+      )}
+      <details class={toggle}>
+        <summary class={toggleLabel}>BibTeX</summary>
+        <pre class="mt-2 overflow-x-auto rounded-sm border border-rule bg-surface p-3 text-[12px] leading-snug">{d.bibtex}</pre>
+      </details>
+      {teaser && (
+        <details class="group mt-1 w-full sm:hidden">
+          <summary class={toggleLabel}>
+            <span class="group-open:hidden">+ Preview figure</span>
+            <span class="hidden group-open:inline">− Hide figure</span>
+          </summary>
+          <div class:list={[figure, 'mt-2 max-w-[340px]']}>
+            <Image src={teaser} alt="" width={680} loading="lazy" class="aspect-[16/10] w-full object-contain" />
+          </div>
+        </details>
+      )}
+    </div>
   </div>
 </article>
