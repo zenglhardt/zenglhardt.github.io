@@ -29,7 +29,6 @@ const publications = defineCollection({
     slides: z.string().optional(),
     doi: z.string().optional(),
     abstract: z.string().optional(),
-    bibtex: z.string(),
   }),
 });
 

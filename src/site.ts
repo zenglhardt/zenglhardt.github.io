@@ -8,10 +8,10 @@ export const site = {
   cv: '/pdfs/cv_zacharye.pdf',
   scholar: 'https://scholar.google.com/citations?user=0iM-O98AAAAJ&hl=en',
   links: [
-    { label: 'Email', href: 'mailto:zacharye@cs.washington.edu' },
-    { label: 'Google Scholar', href: 'https://scholar.google.com/citations?user=0iM-O98AAAAJ&hl=en' },
-    { label: 'GitHub', href: 'https://github.com/zenglhardt' },
-    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/zachary-englhardt/' },
+    { label: 'Email', icon: 'mail', href: 'mailto:zacharye@cs.washington.edu' },
+    { label: 'Scholar', icon: 'scholar', href: 'https://scholar.google.com/citations?user=0iM-O98AAAAJ&hl=en' },
+    { label: 'GitHub', icon: 'github', href: 'https://github.com/zenglhardt' },
+    { label: 'LinkedIn', icon: 'linkedin', href: 'https://www.linkedin.com/in/zachary-englhardt/' },
   ],
   googleAnalyticsId: 'G-3WZ2M727YE',
 };
@@ -35,3 +35,7 @@ export const tagLabels: Record<string, string> = {
 
 // How many news items About shows before "Show all".
 export const NEWS_SHOWN = 5;
+
+// External http(s) links and PDFs open in a new tab; internal routes and mailto: stay in tab.
+export const externalAttrs = (href: string) =>
+  /^https?:\/\/|\.pdf(?:$|[?#])/i.test(href) ? ({ target: '_blank', rel: 'noopener noreferrer' } as const) : {};

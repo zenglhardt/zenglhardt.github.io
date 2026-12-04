@@ -1,8 +1,6 @@
 /**
  * Astro content loader for src/data/publications.bib.
  *
- * Standard BibTeX fields make up the copyable BibTeX shown on the site.
- * The SITE_FIELDS below are used for display only and are stripped from it.
  * Teasers are found by citation key in src/assets/teasers/<key>.<ext>;
  * PDFs in public/pdfs/<key>.pdf unless a `pdf` field names another file.
  */
@@ -24,20 +22,6 @@ function initParser(root: string) {
   const require = createRequire(path.join(root, 'package.json'));
   initSync({ module: fs.readFileSync(require.resolve('@retorquere/bibtex-parser/bibtex_parser_bg.wasm')) });
   wasmReady = true;
-}
-
-/** Copyable BibTeX: standard fields only, months kept as BibTeX month macros. */
-function toBibtex(type: string, key: string, verbatim: Record<string, string>, input: string) {
-  // keep the fields in the order they were written in the .bib
-  const pos = (k: string) => input.search(new RegExp(`\\b${k}\\s*=`, 'i'));
-  const lines = Object.entries(verbatim)
-    .filter(([k]) => !SITE_FIELDS.includes(k))
-    .sort(([a], [b]) => pos(a) - pos(b))
-    .map(([k, v]) => {
-      if (k === 'month' && /^\d{1,2}$/.test(v)) return `  month = ${MONTHS[+v - 1]}`;
-      return `  ${k} = {${v}}`;
-    });
-  return `@${type}{${key},\n${lines.join(',\n')}\n}`;
 }
 
 export function parseBib(file: string, root: string) {
@@ -103,7 +87,6 @@ export function parseBib(file: string, root: string) {
       slides: v.slides,
       doi: v.doi,
       abstract: typeof f.abstract === 'string' ? f.abstract : undefined,
-      bibtex: toBibtex(e.type, e.key, v, e.input),
       hidden: /^true$/i.test(v.hidden ?? ''),
     };
   });

@@ -1,6 +1,6 @@
 # zachary.englhardt.com
 
-Personal website built with [Astro](https://astro.build), [Tailwind CSS](https://tailwindcss.com), with self-hosted Newsreader and Source Sans 3 fonts from [Fontsource](https://fontsource.org).
+Personal website built with [Astro](https://astro.build), [Tailwind CSS](https://tailwindcss.com), with self-hosted Geist and Geist Mono fonts from [Fontsource](https://fontsource.org).
 The live site is at [zachary.englhardt.com](https://zachary.englhardt.com).
 
 ## Running locally

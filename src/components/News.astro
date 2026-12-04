@@ -19,7 +19,7 @@ const extra = total > NEWS_SHOWN;
 ---
 <div class="news" id="news">
   <div class="mb-5 flex items-baseline justify-between gap-4">
-    <h2 id="news-heading" class="font-serif text-[22px] font-medium tracking-[-0.01em] sm:text-[24px]">News</h2>
+    <h2 id="news-heading" class="text-[21px] font-semibold tracking-[-0.025em] sm:text-[23px]">News</h2>
     {extra && (
       <span class="news-count font-mono text-[12px] tabular-nums text-muted" data-short={`Showing ${NEWS_SHOWN} of ${total}`} data-long={`Showing all ${total}`}>
         Showing all {total}
@@ -32,7 +32,7 @@ const extra = total > NEWS_SHOWN;
   {extra && (
     <button
       type="button"
-      class="news-toggle link mt-5 hidden rounded-sm text-[14.5px] font-medium focus-visible:outline-2 focus-visible:outline-oxblood/40"
+      class="news-toggle link mt-5 hidden cursor-pointer rounded-sm text-[14.5px] font-medium focus-visible:outline-2 focus-visible:outline-accent/40"
       aria-expanded="false"
       data-short={`Show all ${total} updates`}
       data-long="Show fewer updates"

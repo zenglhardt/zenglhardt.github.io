@@ -1,16 +1,27 @@
 ---
 // Every page: <head>, the sticky one-row menu, the page body, and the footer.
+import { getImage } from 'astro:assets';
 import '../styles/global.css';
-import { site, nav } from '../site';
+import headshot from '../assets/headshot.jpg';
+import { site, nav, externalAttrs } from '../site';
 
 interface Props {
   /** Page name for the browser tab; omit on the home page. */
   title?: string;
   description?: string;
+  /** Open Graph type; 'profile' on the home page, 'website' elsewhere. */
+  ogType?: 'profile' | 'website';
 }
-const { title, description = `${site.name}, ${site.title}, ${site.affiliation}` } = Astro.props;
+const {
+  title,
+  description = `${site.name}, ${site.title}, ${site.affiliation}`,
+  ogType = 'website',
+} = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : site.name;
 const here = Astro.url.pathname.replace(/\/?$/, '/');
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+const ogImage = await getImage({ src: headshot, width: 600, height: 600, format: 'jpeg' });
+const ogImageUrl = new URL(ogImage.src, Astro.site);
 const updated = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' }).format(new Date());
 ---
 
@@ -21,17 +32,33 @@ const updated = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeri
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:url" content={canonicalUrl} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:alt" content={`Photo of ${site.name}`} />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
     <!-- Lets the CSS hide things (older news) that only a script can show again. -->
     <script is:inline>document.documentElement.classList.add('js');</script>
 
+    <link rel="icon" href="/favicon/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png" />
     <link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png" />
     <link rel="manifest" href="/favicon/site.webmanifest" />
+
+    <slot name="head" />
 
     {
       site.googleAnalyticsId && (
@@ -49,13 +76,18 @@ const updated = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeri
       )
     }
   </head>
-  <body class="flex min-h-screen flex-col bg-paper font-sans text-[16.5px] leading-[1.65] text-ink selection:bg-ochre-bg sm:text-[17px]">
-    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-40 focus:bg-paper focus:px-2">Skip to content</a>
+  <body class="flex min-h-screen flex-col bg-paper font-sans text-[15.5px] leading-[1.65] text-ink selection:bg-accent-bg sm:text-[16px]">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:border focus:border-rule focus:bg-paper focus:px-3 focus:py-1.5 focus:text-sm focus:font-medium focus:text-accent focus:shadow-sm"
+    >
+      Skip to content
+    </a>
 
     <header class="sticky top-0 z-30 border-b border-rule bg-paper/95 backdrop-blur-sm">
       <div class="mx-auto flex h-12 max-w-[760px] items-center justify-between gap-4 px-5 sm:h-14 sm:px-6">
         <!-- Phones have no room for the name beside four menu items; the page itself shows it. -->
-        <a href="/" class="hidden whitespace-nowrap font-serif text-[18px] font-medium tracking-[-0.01em] transition-colors hover:text-oxblood sm:inline sm:text-[19px]">{site.name}</a>
+        <a href="/" class="hidden whitespace-nowrap rounded-sm text-[17px] font-semibold tracking-[-0.025em] transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent/40 sm:inline sm:text-[18px]">{site.name}</a>
         <nav aria-label="Main" class="w-full sm:w-auto">
           <ul class="flex items-center justify-between text-[15px] sm:justify-start sm:gap-7">
             {nav.map((item) => {
@@ -64,9 +96,10 @@ const updated = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeri
                 <li>
                   <a
                     href={item.href}
+                    {...externalAttrs(item.href)}
                     aria-current={active ? 'page' : undefined}
                     class:list={[
-                      'relative inline-flex items-center gap-0.5 py-3.5 transition-colors hover:text-oxblood sm:py-4',
+                      'relative inline-flex items-center gap-0.5 rounded-sm py-3.5 transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent/40 sm:py-4',
                       active ? 'font-medium text-ink' : 'text-muted',
                     ]}
                   >
@@ -76,7 +109,7 @@ const updated = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeri
                         <path d="M5 11L11 5M11 5H6.5M11 5V9.5" stroke-linecap="round" stroke-linejoin="round" />
                       </svg>
                     )}
-                    {active && <span class="absolute inset-x-0 bottom-0 h-0.5 bg-oxblood" />}
+                    {active && <span class="absolute inset-x-0 bottom-0 h-0.5 bg-accent" />}
                   </a>
                 </li>
               );
@@ -91,9 +124,9 @@ const updated = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeri
     </main>
 
     <footer class="border-t border-rule">
-      <div class="mx-auto flex max-w-[760px] flex-col justify-between gap-1 px-5 py-6 text-[13.5px] text-muted sm:flex-row sm:items-center sm:px-6">
+      <div class="mx-auto flex max-w-[760px] flex-col justify-between gap-1 px-5 py-6 font-mono text-[12px] text-muted sm:flex-row sm:items-center sm:px-6">
         <span>© {new Date().getFullYear()} {site.name}</span>
-        <span class="font-mono text-[12px]">Updated {updated}</span>
+        <span>Updated {updated}</span>
       </div>
     </footer>
   </body>

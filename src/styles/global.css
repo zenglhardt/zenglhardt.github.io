@@ -1,25 +1,23 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/newsreader/opsz.css';
-@import '@fontsource-variable/newsreader/opsz-italic.css';
-@import '@fontsource-variable/source-sans-3/wght.css';
-@import '@fontsource-variable/source-sans-3/wght-italic.css';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
 
 /* Colors and fonts. Change them here; Tailwind turns each into utilities
-   such as bg-paper, text-oxblood, border-rule and font-serif. */
+   such as bg-paper, text-accent, border-rule, font-sans and font-mono. */
 @theme {
-  --color-paper: #faf8f5;
-  --color-surface: #f2efe9;
-  --color-rule: #dfd9ce;
-  --color-ink: #1c1917;
-  --color-muted: #57534e;
-  --color-oxblood: #8b2635;
-  --color-ochre: #7c4a03;
-  --color-ochre-bg: #fdf3e3;
-  --color-ochre-border: #dfba7d;
+  --color-paper: #ffffff;
+  --color-surface: #f6f5f9;
+  --color-rule: #e4e2ec;
+  --color-ink: #16151a;
+  --color-muted: #555260;
+  --color-accent: #4b2e83;
+  --color-accent-bg: #f4f1fa;
+  --color-award: #85580a;
+  --color-award-bg: #fdf8ea;
+  --color-award-border: #e2ca85;
 
-  --font-serif: 'Newsreader Variable', Georgia, Cambria, 'Times New Roman', serif;
-  --font-sans: 'Source Sans 3 Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 html {
@@ -32,21 +30,27 @@ html {
   }
 }
 
-/* The site's one link style: oxblood text with a faint underline that darkens on hover. */
+/* The site's one link style: accent text with a faint underline that darkens on hover. */
 @utility link {
-  color: var(--color-oxblood);
+  color: var(--color-accent);
   text-decoration: underline;
-  text-decoration-color: rgb(139 38 53 / 0.35);
+  text-decoration-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
   transition: text-decoration-color 150ms ease;
   &:hover {
-    text-decoration-color: var(--color-oxblood);
+    text-decoration-color: var(--color-accent);
+  }
+  &:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--color-accent) 40%, transparent);
+    outline-offset: 2px;
+    border-radius: 2px;
   }
 }
 
 /* Markdown text (bio, contact, news items). */
 @utility prose-site {
+  overflow-wrap: anywhere;
   & > * + * {
     margin-top: 1rem;
   }
@@ -69,21 +73,15 @@ html {
   }
 }
 
-/* <details> without the browser's default triangle. */
-summary {
-  list-style: none;
-  cursor: pointer;
-}
-summary::-webkit-details-marker {
-  display: none;
-}
-
 /* Leave room for the sticky header when jumping to a paper (#key). */
 .pub {
   scroll-margin-top: 5rem;
 }
-.pub:target h3 {
-  background: var(--color-ochre-bg);
+.pub:target {
+  margin-inline: -0.75rem;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--color-accent-bg);
 }
 
 /* News: older items are hidden only once the script that can show them has run. */

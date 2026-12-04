@@ -8,8 +8,6 @@ if (!contact) throw new Error('Missing src/content/pages/contact.md');
 const { Content } = await render(contact);
 ---
 <Layout title="Contact" description={`How to reach ${site.name}`}>
-  <div class="max-w-[680px]">
-    <h1 class="border-b border-rule pb-6 font-serif text-[30px] font-medium leading-[1.15] tracking-[-0.015em] sm:text-[36px]">Contact</h1>
-    <div class="prose-site pt-6 sm:pt-8"><Content /></div>
-  </div>
+  <h1 class="border-b border-rule pb-6 text-[28px] font-semibold leading-[1.15] tracking-[-0.03em] sm:text-[34px]">Contact</h1>
+  <div class="prose-site pt-6 sm:pt-8"><Content /></div>
 </Layout>
