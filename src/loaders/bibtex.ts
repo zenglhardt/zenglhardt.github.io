@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import type { Loader } from 'astro/loaders';
 import { initSync, parse } from '@retorquere/bibtex-parser';
 
-export const SITE_FIELDS = ['venue', 'tags', 'selected', 'equal', 'award', 'pdf', 'paper', 'video', 'project', 'code', 'slides', 'abstract'];
+export const SITE_FIELDS = ['venue', 'tags', 'selected', 'hidden', 'equal', 'award', 'pdf', 'paper', 'video', 'project', 'code', 'slides', 'abstract'];
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const strip = (s: string) => s.replace(/[{}]/g, '').trim();
 
@@ -73,6 +73,7 @@ export function parseBib(file: string, root: string) {
       if (month < 1 || month > 12) err(`month "${v.month}" is not a month`);
     }
     if (v.selected && !/^(true|false)$/i.test(v.selected)) err(`selected must be true or false, got "${v.selected}"`);
+    if (v.hidden && !/^(true|false)$/i.test(v.hidden)) err(`hidden must be true or false, got "${v.hidden}"`);
 
     let pdf: string | undefined;
     if (v.pdf) {
@@ -103,11 +104,13 @@ export function parseBib(file: string, root: string) {
       doi: v.doi,
       abstract: typeof f.abstract === 'string' ? f.abstract : undefined,
       bibtex: toBibtex(e.type, e.key, v, e.input),
+      hidden: /^true$/i.test(v.hidden ?? ''),
     };
   });
 
   if (problems.length) throw new Error(`Problems in publications.bib:\n  ${problems.join('\n  ')}`);
-  return pubs;
+  // hidden = {true} keeps an entry in the file (checked like the rest) but off the site.
+  return pubs.filter((p) => !p.hidden).map(({ hidden, ...p }) => p);
 }
 
 /** Loader: re-reads the .bib on every edit during `npm run dev`. */

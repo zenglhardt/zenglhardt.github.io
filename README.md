@@ -58,6 +58,7 @@ Other commands:
      tags     = {hardware, ai},          % keys from tagLabels in src/site.ts
      equal    = {Johnson and Englhardt}, % last names of equal-contribution authors
      award    = {Best Paper},
+     hidden   = {true},                  % keep the entry but leave it off the site
      pdf      = {other-name.pdf},        % only if the PDF isn't public/pdfs/<key>.pdf
      video    = {https://...}, project = {https://...}, code = {https://...}, slides = {https://...},
      abstract = {...},                   % write 19\% (escaped) for a percent sign
