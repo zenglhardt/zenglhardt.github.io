@@ -1,0 +1,137 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Publication from '../../components/Publication.astro';
+import Icon from '../../components/Icon.astro';
+import siteConfig from '../../../site.config';
+import { externalAttrs } from '../../lib/config';
+
+export function getStaticPaths() {
+  return siteConfig.publications.enabled ? [{ params: { page: undefined } }] : [];
+}
+
+const { profile, publications } = siteConfig;
+const pubs = (await getCollection('publications')).sort((a, b) => b.data.year - a.data.year || b.data.month - a.data.month);
+const years = [...new Set(pubs.map((p) => p.data.year))];
+const eagerIds = new Set(pubs.slice(0, 2).map((p) => p.id));
+const filters = [
+  { key: 'all', label: 'All', count: pubs.length },
+  ...Object.entries(publications.tags).map(([key, label]) => ({
+    key,
+    label,
+    count: pubs.filter((p) => p.data.tags.includes(key)).length,
+  })),
+].filter((f) => f.count > 0);
+const showFilters = filters.length > 1;
+const hasEqual = pubs.some((p) => p.data.equal.length > 0);
+---
+<Layout title={publications.heading} description={`${publications.heading} by ${profile.name}`}>
+  <header class="border-b border-rule">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+      <h1 class="text-[28px] font-semibold leading-[1.15] tracking-[-0.03em] sm:text-[34px]">{publications.heading}</h1>
+      {publications.scholarUrl && (
+        <a
+          href={publications.scholarUrl}
+          {...externalAttrs(publications.scholarUrl)}
+          class="group inline-flex items-center gap-1.5 rounded-sm text-[14px] font-medium text-ink/85 transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+        >
+          <Icon name="scholar" class="size-[15px] shrink-0 text-muted transition-colors group-hover:text-accent" />
+          <span>Google Scholar</span>
+        </a>
+      )}
+    </div>
+
+    <!-- Topic filter row + desktop footnote legend. Wraps cleanly on phones; sits flush on desktop hairline. -->
+    {(showFilters || hasEqual) ? (
+      <div class="mt-5 flex items-baseline justify-between gap-x-6 pb-3 sm:pb-0">
+        {showFilters ? (
+          <div id="topic-filters" class="flex flex-wrap items-center gap-x-4 gap-y-2 text-[14px] sm:-mb-px sm:gap-x-5 sm:gap-y-0 sm:text-[14.5px]" role="group" aria-label="Filter publications by topic">
+            {filters.map((f, i) => (
+              <button
+                type="button"
+                data-tag={f.key}
+                aria-pressed={i === 0 ? 'true' : 'false'}
+                class="cursor-pointer border-b-2 border-transparent pb-1 text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 aria-pressed:border-accent aria-pressed:font-medium aria-pressed:text-ink sm:pb-2.5"
+              >
+                {f.label} <span class="ml-0.5 font-mono text-[11.5px] text-muted">{f.count}</span>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div />
+        )}
+        {hasEqual && (
+          <p class="hidden shrink-0 pb-2.5 font-mono text-[12px] text-muted sm:block">
+            <span class="text-ink">*</span> Equal contribution
+          </p>
+        )}
+      </div>
+    ) : (
+      <div class="pb-6" />
+    )}
+  </header>
+
+  {hasEqual && (
+    <p class="mt-3 font-mono text-[12px] text-muted sm:hidden">
+      <span class="text-ink">*</span> Equal contribution
+    </p>
+  )}
+
+  <div id="publications" class="divide-y divide-rule">
+    {years.map((year) => (
+      <section aria-labelledby={`year-${year}`} class="year py-7 sm:py-9">
+        <h2 id={`year-${year}`} class="mb-5 font-mono text-[13px] font-medium uppercase tracking-[0.08em] tabular-nums text-muted sm:mb-6">{year}</h2>
+        <div class="space-y-8 sm:space-y-9">
+          {pubs.filter((p) => p.data.year === year).map((pub) => <Publication pub={pub} eager={eagerIds.has(pub.id)} />)}
+        </div>
+      </section>
+    ))}
+  </div>
+</Layout>
+
+<script>
+  // Topic filter: hide papers without the chosen tag, and years left empty.
+  // The choice is kept in the URL (?topic=health) so a filtered list can be shared.
+  const bar = document.getElementById('topic-filters');
+  if (bar) {
+    const buttons = [...bar.querySelectorAll<HTMLButtonElement>('button')];
+    const papers = [...document.querySelectorAll<HTMLElement>('#publications .pub')];
+    const years = [...document.querySelectorAll<HTMLElement>('#publications .year')];
+
+    const show = (tag: string, clearHash = false) => {
+      if (!buttons.some((b) => b.dataset.tag === tag)) tag = 'all';
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.tag === tag));
+      for (const p of papers) p.hidden = tag !== 'all' && !p.dataset.tags!.split(' ').includes(tag);
+      for (const y of years) y.hidden = !y.querySelector('.pub:not([hidden])');
+      const url = new URL(location.href);
+      if (clearHash) url.hash = '';
+      if (tag === 'all') url.searchParams.delete('topic');
+      else url.searchParams.set('topic', tag);
+      history.replaceState(null, '', url);
+    };
+
+    for (const b of buttons) b.addEventListener('click', () => show(b.dataset.tag!, true));
+    // A direct link to one paper (#key) shows the full list so that paper is visible.
+    show(location.hash ? 'all' : new URLSearchParams(location.search).get('topic') ?? 'all');
+  }
+
+  // Disclosure panels (Abstract and mobile Figure): one open at a time per paper.
+  const list = document.getElementById('publications');
+  list?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button.pub-toggle');
+    if (!btn) return;
+    const panel = document.getElementById(btn.getAttribute('aria-controls')!);
+    if (!panel) return;
+    const opening = btn.getAttribute('aria-expanded') !== 'true';
+    const article = btn.closest('article');
+    if (opening && article) {
+      for (const other of article.querySelectorAll<HTMLButtonElement>('button.pub-toggle[aria-expanded="true"]')) {
+        other.setAttribute('aria-expanded', 'false');
+        const otherPanel = document.getElementById(other.getAttribute('aria-controls')!);
+        if (otherPanel) otherPanel.hidden = true;
+      }
+    }
+    btn.setAttribute('aria-expanded', String(opening));
+    panel.hidden = !opening;
+  });
+</script>

@@ -13,7 +13,8 @@ export function newsLoader(relPath: string): Loader {
     load: async ({ store, parseData, renderMarkdown, config, watcher, logger }) => {
       const file = path.join(fileURLToPath(config.root), relPath);
       const sync = async () => {
-        const items = YAML.parse(fs.readFileSync(file, 'utf8'));
+        const raw = fs.readFileSync(file, 'utf8');
+        const items = (raw.trim() ? YAML.parse(raw) : null) ?? [];
         if (!Array.isArray(items)) throw new Error(`${relPath} must be a list of news items`);
         const entries = [];
         const ids = new Set<string>();

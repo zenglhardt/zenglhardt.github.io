@@ -2,6 +2,9 @@
 // One news entry: date, Markdown text, and an optional link to its paper.
 import type { CollectionEntry } from 'astro:content';
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+import siteConfig from '../../site.config';
+import { withBase } from '../lib/config';
+
 interface Props {
   date: Date;
   pub?: CollectionEntry<'publications'>;
@@ -16,6 +19,10 @@ const fmt = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', 
   <time datetime={date.toISOString().slice(0, 10)} class="font-mono text-[12.5px] tracking-tight tabular-nums text-muted">{fmt.format(date)}</time>
   <div class="prose-site text-[15.5px] leading-[1.58] sm:text-[16px]">
     <Content />
-    {pub && <p class="!mt-0.5 text-[14px]"><a href={`/publications/#${pub.id}`} class="link">{pub.data.venue} paper →</a></p>}
+    {pub && siteConfig.publications.enabled && (
+      <p class="!mt-0.5 text-[14px]">
+        <a href={withBase(`/publications/#${pub.id}`, siteConfig.base)} class="link">{pub.data.venue} paper →</a>
+      </p>
+    )}
   </div>
 </li>

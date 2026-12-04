@@ -1,25 +1,7 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/geist';
-@import '@fontsource-variable/geist/wght-italic.css';
-@import '@fontsource-variable/geist-mono';
+@import './theme.css';
 
-/* Colors and fonts. Change them here; Tailwind turns each into utilities
-   such as bg-paper, text-accent, border-rule, font-sans and font-mono. */
-@theme {
-  --color-paper: #ffffff;
-  --color-surface: #f6f5f9;
-  --color-rule: #e4e2ec;
-  --color-ink: #16151a;
-  --color-muted: #555260;
-  --color-accent: #4b2e83;
-  --color-accent-bg: #f4f1fa;
-  --color-award: #85580a;
-  --color-award-bg: #fdf8ea;
-  --color-award-border: #e2ca85;
-
-  --font-sans: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
+/* Template engine styles. Customize colors and fonts in src/styles/theme.css instead. */
 
 html {
   -webkit-font-smoothing: antialiased;
@@ -51,7 +33,7 @@ html {
   }
 }
 
-/* Markdown text (bio, contact, news items). */
+/* Markdown text (bio, custom pages, news items). */
 @utility prose-site {
   overflow-wrap: anywhere;
   & > * + * {
@@ -62,6 +44,19 @@ html {
   }
   & em {
     padding-right: 0.1em;
+  }
+  & h2 {
+    margin-top: 1.75rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+  }
+  & h3 {
+    margin-top: 1.25rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--color-ink);
   }
   & ol {
     list-style: decimal;
@@ -76,6 +71,20 @@ html {
   }
   & li::marker {
     color: var(--color-muted);
+  }
+  & code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    font-weight: 400;
+    background: var(--color-surface);
+    padding: 0.1em 0.35em;
+    border-radius: 0.25rem;
+  }
+  & blockquote {
+    border-left: 2px solid var(--color-rule);
+    padding-left: 1rem;
+    color: var(--color-muted);
+    font-style: italic;
   }
 }
 

@@ -1,10 +1,11 @@
 ---
 // Every page: <head>, the sticky one-row menu, the page body, and the footer.
 import { getImage } from 'astro:assets';
-import geistWoff2 from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import '../styles/global.css';
-import headshot from '../assets/headshot.jpg';
-import { site, nav, externalAttrs } from '../site';
+import siteConfig from '../../site.config';
+import { withBase } from '../lib/config';
+import { resolveSiteAsset } from '../lib/assets';
+import Icon from '../components/Icon.astro';
 
 interface Props {
   /** Page name for the browser tab; omit on the home page. */
@@ -15,17 +16,32 @@ interface Props {
   /** Set true on 404 or error pages to omit canonical/og:url and prevent indexing. */
   noindex?: boolean;
 }
+
+const { profile, nav, seo, fonts, footer, base } = siteConfig;
 const {
   title,
-  description = `${site.name} is a CS Ph.D. student at the University of Washington's Paul G. Allen School, working on health sensing and conversational AI.`,
+  description = seo.description,
   ogType = 'website',
   noindex = false,
 } = Astro.props;
-const fullTitle = title ? `${title} | ${site.name}` : site.name;
+
+const fullTitle = title ? `${title} | ${profile.name}` : profile.name;
 const here = Astro.url.pathname.replace(/\/?$/, '/');
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
-const ogImage = await getImage({ src: headshot, width: 600, height: 600, format: 'jpeg' });
-const ogImageUrl = new URL(ogImage.src, Astro.site);
+const siteBase = Astro.site ?? new URL(siteConfig.url);
+const canonicalUrl = new URL(Astro.url.pathname, siteBase);
+
+const ogSource = resolveSiteAsset(seo.ogImage);
+const ogImage = ogSource ? await getImage({ src: ogSource, width: 600, height: 600, format: 'jpeg' }) : undefined;
+const ogImageUrl = ogImage ? new URL(ogImage.src, siteBase) : undefined;
+const homeHref = withBase('/', base);
+const fontMimeType = (href: string) => {
+  const clean = href.split(/[?#]/)[0].toLowerCase();
+  if (clean.endsWith('.woff2')) return 'font/woff2';
+  if (clean.endsWith('.woff')) return 'font/woff';
+  if (clean.endsWith('.ttf')) return 'font/ttf';
+  if (clean.endsWith('.otf')) return 'font/otf';
+  return undefined;
+};
 ---
 
 <!doctype html>
@@ -35,41 +51,54 @@ const ogImageUrl = new URL(ogImage.src, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content={seo.themeColor} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
 
-    <link rel="preload" href={geistWoff2} as="font" type="font/woff2" crossorigin />
+    {fonts.googleFontsUrl && (
+      <>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link rel="stylesheet" href={fonts.googleFontsUrl} />
+      </>
+    )}
+    {fonts.preload.map((href) => (
+      <link rel="preload" href={withBase(href, base)} as="font" type={fontMimeType(href)} crossorigin />
+    ))}
 
     <meta property="og:type" content={ogType} />
-    <meta property="og:site_name" content={site.name} />
+    <meta property="og:site_name" content={profile.name} />
     {!noindex && <meta property="og:url" content={canonicalUrl} />}
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={ogImageUrl} />
-    <meta property="og:image:width" content="600" />
-    <meta property="og:image:height" content="600" />
-    <meta property="og:image:alt" content={`Photo of ${site.name}`} />
+    {ogImageUrl && (
+      <>
+        <meta property="og:image" content={ogImageUrl} />
+        <meta property="og:image:width" content="600" />
+        <meta property="og:image:height" content="600" />
+        <meta property="og:image:alt" content={profile.photoAlt} />
+      </>
+    )}
 
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImageUrl} />
+    {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
 
     <!-- Lets the CSS hide things (older news, closed panels) that only a script can toggle. -->
     <script is:inline>document.documentElement.classList.add('js');</script>
 
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
-    <link rel="icon" href="/favicon/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png" />
-    <link rel="manifest" href="/favicon/site.webmanifest" />
+    <link rel="icon" href={withBase('/favicon.ico', base)} sizes="32x32" />
+    <link rel="icon" href={withBase('/favicon/favicon.svg', base)} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={withBase('/favicon/apple-touch-icon.png', base)} />
+    <link rel="manifest" href={withBase('/site.webmanifest', base)} />
 
     <slot name="head" />
 
     {
-      import.meta.env.PROD && site.googleAnalyticsId && (
+      import.meta.env.PROD && seo.googleAnalyticsId && (
         <>
-          <script async src={`https://www.googletagmanager.com/gtag/js?id=${site.googleAnalyticsId}`} />
-          <script is:inline define:vars={{ id: site.googleAnalyticsId }}>
+          <script async src={`https://www.googletagmanager.com/gtag/js?id=${seo.googleAnalyticsId}`} />
+          <script is:inline define:vars={{ id: seo.googleAnalyticsId }}>
             window.dataLayer = window.dataLayer || [];
             function gtag() {
               dataLayer.push(arguments);
@@ -90,30 +119,45 @@ const ogImageUrl = new URL(ogImage.src, Astro.site);
     </a>
 
     <header class="sticky top-0 z-30 border-b border-rule bg-paper/95 backdrop-blur-sm">
-      <div class="mx-auto flex h-12 max-w-[760px] items-center justify-between gap-4 px-5 sm:h-14 sm:px-6">
-        <!-- Phones have no room for the name beside four menu items; the page itself shows it. -->
-        <a href="/" class="hidden whitespace-nowrap rounded-sm text-[17px] font-semibold tracking-[-0.025em] transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 sm:inline sm:text-[18px]">{site.name}</a>
-        <nav aria-label="Main" class="h-full w-full sm:w-auto">
-          <ul class="flex h-full items-center justify-between text-[15px] sm:justify-start sm:gap-7">
+      <div
+        class:list={[
+          'mx-auto flex h-12 max-w-[760px] items-center justify-between gap-4 sm:h-14 sm:px-6',
+          nav.length > 4 ? 'px-4' : 'px-5',
+        ]}
+      >
+        <!-- Phones have no room for the name beside the menu items; the page itself shows it. -->
+        <a
+          href={homeHref}
+          class="hidden whitespace-nowrap rounded-sm text-[17px] font-semibold tracking-[-0.025em] transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 sm:inline sm:text-[18px]"
+        >
+          {profile.name}
+        </a>
+        <nav aria-label="Main" class="h-full w-full min-w-0 sm:w-auto">
+          <ul
+            class:list={[
+              'flex h-full items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:justify-start sm:gap-x-7 sm:overflow-visible sm:text-[15px]',
+              nav.length <= 4
+                ? 'justify-between gap-x-5 text-[15px]'
+                : 'justify-between gap-x-2.5 text-[13.5px] min-[360px]:gap-x-3.5 min-[360px]:text-[14px]',
+            ]}
+          >
             {nav.map((item) => {
-              const active = !item.external && here === item.href;
+              const href = withBase(item.href, base);
+              const isExternal = Boolean(item.external);
+              const active = !isExternal && here === href.replace(/\/?$/, '/');
               return (
-                <li class="flex h-full items-center">
+                <li class="flex h-full shrink-0 items-center">
                   <a
-                    href={item.href}
-                    {...externalAttrs(item.href)}
+                    href={href}
+                    {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                     aria-current={active ? 'page' : undefined}
                     class:list={[
-                      'relative inline-flex h-full items-center gap-0.5 rounded-sm transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent focus-visible:-outline-offset-2',
+                      'relative inline-flex h-full items-center gap-0.5 whitespace-nowrap rounded-sm transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent focus-visible:-outline-offset-2',
                       active ? 'font-medium text-ink' : 'text-muted',
                     ]}
                   >
                     {item.label}
-                    {item.external && (
-                      <svg class="size-3.5 opacity-75" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                        <path d="M5 11L11 5M11 5H6.5M11 5V9.5" stroke-linecap="round" stroke-linejoin="round" />
-                      </svg>
-                    )}
+                    {isExternal && <Icon name="external" class="size-3.5 opacity-75" strokeWidth={1.5} />}
                     {active && <span class="absolute inset-x-0 bottom-0 h-0.5 bg-accent" />}
                   </a>
                 </li>
@@ -130,7 +174,8 @@ const ogImageUrl = new URL(ogImage.src, Astro.site);
 
     <footer class="border-t border-rule">
       <div class="mx-auto flex max-w-[760px] items-center justify-between gap-2 px-5 py-6 font-mono text-[12px] text-muted sm:px-6">
-        <span>© {new Date().getFullYear()} {site.name}</span>
+        <span>© {new Date().getFullYear()} {footer.copyrightName}</span>
+        {footer.note && <span>{footer.note}</span>}
       </div>
     </footer>
   </body>

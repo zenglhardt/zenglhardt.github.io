@@ -3,9 +3,11 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { bibLoader } from './loaders/bibtex';
 import { newsLoader } from './loaders/news';
-import { tagLabels } from './site';
+import siteConfig from '../site.config';
 
-const tagKeys = Object.keys(tagLabels) as [string, ...string[]];
+const tagKeys = Object.keys(siteConfig.publications.tags);
+const tagSchema =
+  tagKeys.length > 0 ? z.array(z.enum(tagKeys as [string, ...string[]])) : z.array(z.string());
 
 /** Publications: every entry in src/data/publications.bib. */
 const publications = defineCollection({
@@ -14,11 +16,11 @@ const publications = defineCollection({
     title: z.string().min(1),
     authors: z.array(z.string()).min(1),
     equal: z.array(z.string()),
-    year: z.number().int().min(1900),
+    year: z.number().int().min(1500),
     month: z.number().int().min(0).max(12),
     venue: z.string().min(1),
     venueFull: z.string(),
-    tags: z.array(z.enum(tagKeys)),
+    tags: tagSchema,
     selected: z.boolean(),
     award: z.string().optional(),
     pdf: z.string().optional(),
@@ -43,10 +45,13 @@ const news = defineCollection({
   }),
 });
 
-/** Free-form Markdown sections (e.g. the bio) in src/content/pages/. */
+/** Free-form Markdown pages (about.md on home, plus any <slug>.md routed to /<slug>/). */
 const pages = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/pages' }),
-  schema: z.object({ title: z.string().optional() }),
+  schema: z.object({
+    title: z.string().optional(),
+    description: z.string().optional(),
+  }),
 });
 
 export const collections = { publications, news, pages };

@@ -1,25 +1,33 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import { site, externalAttrs } from '../site';
+import siteConfig from '../../site.config';
+import { externalAttrs, withBase } from '../lib/config';
+import Icon from './Icon.astro';
+
 interface Props {
   pub: CollectionEntry<'publications'>;
   eager?: boolean;
 }
 const { pub, eager = false } = Astro.props;
 const d = pub.data;
-// Teasers are found by citation key: src/assets/teasers/<key>.png|jpg|webp
-const teasers = import.meta.glob<{ default: ImageMetadata }>('../assets/teasers/*.{png,jpg,jpeg,webp}', { eager: true });
+const { base, profile } = siteConfig;
+const authorSet = new Set(profile.authorNames);
+
+// Teasers are found by citation key: src/assets/teasers/<key>.png|jpg|webp|avif
+const teasers = import.meta.glob<{ default: ImageMetadata }>('../assets/teasers/*.{png,jpg,jpeg,webp,avif}', { eager: true });
 const teaser = Object.entries(teasers).find(([p]) => p.split('/').pop()!.replace(/\.\w+$/, '') === pub.id)?.[1].default;
+
 const links = [
   // The hosted version (ACM DL, arXiv, SharedIt...) replaces our own PDF copy.
-  d.paper ? { label: 'Paper', href: d.paper } : d.pdf && { label: 'PDF', href: d.pdf },
-  d.video && { label: 'Video', href: d.video },
-  d.project && { label: 'Project', href: d.project },
-  d.code && { label: 'Code', href: d.code },
-  d.slides && { label: 'Slides', href: d.slides },
+  d.paper ? { label: 'Paper', href: d.paper } : d.pdf && { label: 'PDF', href: withBase(d.pdf, base) },
+  d.video && { label: 'Video', href: withBase(d.video, base) },
+  d.project && { label: 'Project', href: withBase(d.project, base) },
+  d.code && { label: 'Code', href: withBase(d.code, base) },
+  d.slides && { label: 'Slides', href: withBase(d.slides, base) },
   d.doi && !d.paper && !d.pdf && { label: 'DOI', href: `https://doi.org/${d.doi}` },
 ].filter(Boolean) as { label: string; href: string }[];
+
 // "Full Venue (Acronym), Year" — append short venue label when full name doesn't already contain it.
 const shortVenue = d.venue.replace(/\b\d{4}\b/g, '').replace(/\s+/g, ' ').trim();
 const hasShort =
@@ -29,6 +37,7 @@ const hasShort =
     .every((word) => d.venueFull.toLowerCase().includes(word.toLowerCase()));
 const baseVenue = hasShort ? d.venueFull : `${d.venueFull} (${shortVenue})`;
 const venue = baseVenue.includes(String(d.year)) ? baseVenue : `${baseVenue}, ${d.year}`;
+
 // Teasers are made 16:10 on white by `npm run teaser`, so they fill this frame edge to edge.
 const figure = 'overflow-hidden rounded-md border border-rule bg-white';
 const toggleBtn =
@@ -58,7 +67,7 @@ const figureId = `figure-${pub.id}`;
     <p class="mt-1.5 text-[15px] leading-snug text-muted">
       {d.authors.map((a, i) => (
         <>
-          {a === site.name ? (
+          {authorSet.has(a) ? (
             <span class="whitespace-nowrap font-semibold text-ink underline decoration-rule underline-offset-2">{a}</span>
           ) : (
             a
@@ -72,9 +81,7 @@ const figureId = `figure-${pub.id}`;
     {d.award && (
       <p class="mt-2">
         <span class="inline-flex items-center gap-1.5 rounded-sm border border-award-border bg-award-bg px-2 py-0.5 text-[12.5px] font-medium text-award">
-          <svg class="size-3 shrink-0" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            <path d="M8 1.5l1.9 3.85 4.25.62-3.07 3 .72 4.23L8 11.2l-3.8 2 .72-4.23-3.07-3 4.25-.62L8 1.5z" />
-          </svg>
+          <Icon name="award" class="size-3 shrink-0" />
           {d.award}
         </span>
       </p>
@@ -83,17 +90,13 @@ const figureId = `figure-${pub.id}`;
       {links.map((l) => <a href={l.href} {...externalAttrs(l.href)} class="link font-medium">{l.label}</a>)}
       {d.abstract && (
         <button type="button" class={toggleBtn} aria-expanded="false" aria-controls={abstractId}>
-          <svg class="size-3 shrink-0 transition-transform duration-150 group-aria-expanded:rotate-90" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M6 3.5L10.5 8L6 12.5" />
-          </svg>
+          <Icon name="chevron" class="size-3 shrink-0 transition-transform duration-150 group-aria-expanded:rotate-90" />
           <span>Abstract</span>
         </button>
       )}
       {teaser && (
         <button type="button" class:list={[toggleBtn, 'sm:hidden']} aria-expanded="false" aria-controls={figureId}>
-          <svg class="size-3 shrink-0 transition-transform duration-150 group-aria-expanded:rotate-90" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M6 3.5L10.5 8L6 12.5" />
-          </svg>
+          <Icon name="chevron" class="size-3 shrink-0 transition-transform duration-150 group-aria-expanded:rotate-90" />
           <span>Figure</span>
         </button>
       )}

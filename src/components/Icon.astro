@@ -1,0 +1,29 @@
+---
+import { resolveIcon } from '../lib/icons';
+
+interface Props {
+  name: string;
+  class?: string;
+  strokeWidth?: number | string;
+}
+
+const { name, class: className = 'size-[15px] shrink-0', strokeWidth = 1.75 } = Astro.props;
+const icon = resolveIcon(name);
+---
+{icon.rawSvg ? (
+  <span class:list={['inline-flex items-center justify-center [&>svg]:size-full', className]} aria-hidden="true" set:html={icon.rawSvg} />
+) : icon.filled ? (
+  <svg class={className} viewBox={icon.viewBox ?? '0 0 24 24'} fill="currentColor" aria-hidden="true" set:html={icon.body} />
+) : (
+  <svg
+    class={className}
+    viewBox={icon.viewBox ?? '0 0 24 24'}
+    fill="none"
+    stroke="currentColor"
+    stroke-width={strokeWidth}
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    set:html={icon.body}
+  />
+)}

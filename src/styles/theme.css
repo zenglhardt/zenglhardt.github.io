@@ -1,0 +1,53 @@
+/* User-owned theme tokens: fonts and colors.
+ * Edit this file to customize typography and palette without touching template engine CSS (global.css).
+ * Tailwind v4 turns each @theme token into utilities like bg-paper, text-accent, border-rule, font-sans, font-mono.
+ */
+
+/* Self-hosted fonts (default). To switch fonts via Fontsource, install another @fontsource/* package
+ * and replace these imports. Or remove them and set `fonts.googleFontsUrl` in site.config.ts. */
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist/wght-italic.css';
+@import '@fontsource-variable/geist-mono';
+
+@theme {
+  /* Page and surface backgrounds */
+  --color-paper: #ffffff;
+  --color-surface: #f6f5f9;
+  --color-rule: #e4e2ec;
+
+  /* Text hierarchy */
+  --color-ink: #16151a;
+  --color-muted: #555260;
+
+  /* Brand / link accent (University Purple — default) */
+  --color-accent: #4b2e83;
+  --color-accent-bg: #f4f1fa;
+
+  /* Publication award badge */
+  --color-award: #85580a;
+  --color-award-bg: #fdf8ea;
+  --color-award-border: #e2ca85;
+
+  /* Curated accent presets — uncomment one pair above to switch the theme in seconds:
+   *
+   * Slate Blue:
+   *   --color-accent: #1d4ed8;
+   *   --color-accent-bg: #eff6ff;
+   *
+   * Forest Green:
+   *   --color-accent: #166534;
+   *   --color-accent-bg: #f0fdf4;
+   *
+   * Warm Terracotta:
+   *   --color-accent: #9a3412;
+   *   --color-accent-bg: #fff7ed;
+   *
+   * Monochrome Ink:
+   *   --color-accent: #18181b;
+   *   --color-accent-bg: #f4f4f5;
+   */
+
+  /* Typography */
+  --font-sans: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
