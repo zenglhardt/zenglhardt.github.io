@@ -26,6 +26,7 @@
 - date: 2024-06-03
   text: >-
     Check out some [early results](https://dl.acm.org/doi/10.1145/3661810.3663466) from this cool collaboration to power the MilliMobile robot platform with lasers!
+  pub: dronet-mobisys24
 
 - date: 2024-05-04
   text: >-
@@ -34,12 +35,12 @@
 
 - date: 2024-04-04
   text: >-
-    From Classification to Clinical Insights has been accepted to IMWUT! Looking forward to presenting at UbiComp 2024! 🦘🐨
+    *From Classification to Clinical Insights* has been accepted to IMWUT! Looking forward to presenting at UbiComp 2024! 🦘🐨
   pub: classification-clinical
 
 - date: 2024-03-04
   text: >-
-    Gave a talk on MilliMobile at Northwestern University, thanks to Prof. Nivedita Arora for the invitation and go cats! 🐱
+    Gave a talk on MilliMobile at Northwestern University. Thanks to Prof. Nivedita Arora for the invitation and go cats! 🐱
 
 - date: 2024-03-01
   text: >-
@@ -48,7 +49,7 @@
 
 - date: 2023-06-14
   text: >-
-    MilliMobile: An Autonomous Battery-Free Wireless Microrobot was accepted to MobiCom 2023.
+    *MilliMobile: An Autonomous Battery-Free Wireless Microrobot* was accepted to MobiCom 2023.
   pub: millimobile
 
 - date: 2023-04-03
