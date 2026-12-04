@@ -64,14 +64,16 @@ Other commands:
      video    = {https://...}, project = {https://...}, code = {https://...}, slides = {https://...},
      abstract = {...},                   % write 19\% (escaped) for a percent sign
    ```
-3. Make the teaser with `npm run teaser -- path/to/figure.png <key>`. It is
-   picked up automatically by citation key. (If you host a PDF locally instead
-   of setting `paper = {https://...}`, save it as `public/pdfs/<key>.pdf`.)
-   The teaser script trims white margins and any box drawn around the figure, then
-   centres it on a white 16:10 canvas, so every teaser fills its frame the same way.
-   Add `--photo` for a photo (fills the frame, cropping the edges) and
-   `--crop left,top,width,height` (source pixels) to use one panel of a busy figure:
-   teasers show at about 176px wide, so one clear panel reads better than a whole figure.
+3. Make the teaser with `npm run teaser -- path/to/figure.png <key>`, which is
+   picked up automatically by citation key. The script trims white margins and
+   any box drawn around the figure, then centres it on a white 16:10 canvas so
+   every teaser fills its frame the same way. Add `--photo` for a photo (fills
+   the frame, cropping the edges) and `--crop left,top,width,height` (source
+   pixels) to use one panel of a busy figure: teasers show at about 176px wide,
+   so one clear panel reads better than a whole figure.
+4. *(Optional)* If the paper isn't hosted externally (`paper = {https://...}`),
+   save a local PDF at `public/pdfs/<key>.pdf` (or set `pdf` to another
+   filename in `public/pdfs/`).
 
 Papers are sorted by `year` and `month`. The build fails with a clear message for mistakes
 like a duplicate key, a missing PDF, an unknown tag, a bad month, `selected` that
@@ -113,4 +115,4 @@ site is no longer built by Jekyll.
 
 ## License
 
-The site source code and layout are licensed under the [MIT License](LICENSE). Personal content—including bio text, headshot, CV, and publication teaser figures—is excluded from the MIT license (all rights reserved, or copyright of the respective publishers).
+The site source code and layout are licensed under the [MIT License](LICENSE). Personal content, including bio text, headshot, CV, and publication teaser figures, is excluded from the MIT license (all rights reserved, or copyright of the respective publishers).
