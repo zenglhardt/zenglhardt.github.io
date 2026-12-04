@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist/wght-italic.css';
 @import '@fontsource-variable/geist-mono';
 
 /* Colors and fonts. Change them here; Tailwind turns each into utilities
@@ -58,6 +59,9 @@ html {
   }
   & a {
     @apply link;
+  }
+  & em {
+    padding-right: 0.1em;
   }
   & ol {
     list-style: decimal;
