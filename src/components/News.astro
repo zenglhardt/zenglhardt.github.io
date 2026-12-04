@@ -26,14 +26,15 @@ const extra = total > NEWS_SHOWN;
       </span>
     )}
   </div>
-  <ol class="space-y-4 sm:space-y-3.5">
+  <ol id="news-list" class="space-y-4 sm:space-y-3.5">
     {rendered.map((item, i) => <NewsItem {...item} older={i >= NEWS_SHOWN} />)}
   </ol>
   {extra && (
     <button
       type="button"
-      class="news-toggle link mt-5 hidden cursor-pointer rounded-sm text-[14.5px] font-medium focus-visible:outline-2 focus-visible:outline-accent/40"
+      class="news-toggle link mt-5 hidden cursor-pointer rounded-sm text-[14.5px] font-medium focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
       aria-expanded="false"
+      aria-controls="news-list"
       data-short={`Show all ${total} updates`}
       data-long="Show fewer updates"
     >

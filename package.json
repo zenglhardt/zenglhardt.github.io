@@ -15,6 +15,7 @@
     "teaser": "node scripts/teaser.mjs"
   },
   "dependencies": {
+    "@astrojs/markdown-satteri": "^0.4.10",
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/geist-mono": "^5.3.0",
     "@retorquere/bibtex-parser": "14.0.8",

@@ -1,6 +1,7 @@
 ---
 // Every page: <head>, the sticky one-row menu, the page body, and the footer.
 import { getImage } from 'astro:assets';
+import geistWoff2 from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import '../styles/global.css';
 import headshot from '../assets/headshot.jpg';
 import { site, nav, externalAttrs } from '../site';
@@ -11,18 +12,20 @@ interface Props {
   description?: string;
   /** Open Graph type; 'profile' on the home page, 'website' elsewhere. */
   ogType?: 'profile' | 'website';
+  /** Set true on 404 or error pages to omit canonical/og:url and prevent indexing. */
+  noindex?: boolean;
 }
 const {
   title,
-  description = `${site.name}, ${site.title}, ${site.affiliation}`,
+  description = `${site.name} is a CS Ph.D. student at the University of Washington's Paul G. Allen School, working on health sensing and conversational AI.`,
   ogType = 'website',
+  noindex = false,
 } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : site.name;
 const here = Astro.url.pathname.replace(/\/?$/, '/');
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 const ogImage = await getImage({ src: headshot, width: 600, height: 600, format: 'jpeg' });
 const ogImageUrl = new URL(ogImage.src, Astro.site);
-const updated = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' }).format(new Date());
 ---
 
 <!doctype html>
@@ -33,14 +36,18 @@ const updated = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeri
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#ffffff" />
-    <link rel="canonical" href={canonicalUrl} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
+
+    <link rel="preload" href={geistWoff2} as="font" type="font/woff2" crossorigin />
 
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={site.name} />
-    <meta property="og:url" content={canonicalUrl} />
+    {!noindex && <meta property="og:url" content={canonicalUrl} />}
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="600" />
+    <meta property="og:image:height" content="600" />
     <meta property="og:image:alt" content={`Photo of ${site.name}`} />
 
     <meta name="twitter:card" content="summary" />
@@ -48,20 +55,18 @@ const updated = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeri
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
 
-    <!-- Lets the CSS hide things (older news) that only a script can show again. -->
+    <!-- Lets the CSS hide things (older news, closed panels) that only a script can toggle. -->
     <script is:inline>document.documentElement.classList.add('js');</script>
 
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png" />
     <link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png" />
     <link rel="manifest" href="/favicon/site.webmanifest" />
 
     <slot name="head" />
 
     {
-      site.googleAnalyticsId && (
+      import.meta.env.PROD && site.googleAnalyticsId && (
         <>
           <script async src={`https://www.googletagmanager.com/gtag/js?id=${site.googleAnalyticsId}`} />
           <script is:inline define:vars={{ id: site.googleAnalyticsId }}>
@@ -79,7 +84,7 @@ const updated = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeri
   <body class="flex min-h-screen flex-col bg-paper font-sans text-[15.5px] leading-[1.65] text-ink selection:bg-accent-bg sm:text-[16px]">
     <a
       href="#main"
-      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:border focus:border-rule focus:bg-paper focus:px-3 focus:py-1.5 focus:text-sm focus:font-medium focus:text-accent focus:shadow-sm"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:border focus:border-rule focus:bg-paper focus:px-3 focus:py-1.5 focus:text-sm focus:font-medium focus:text-accent focus:shadow-sm focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
     >
       Skip to content
     </a>
@@ -87,19 +92,19 @@ const updated = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeri
     <header class="sticky top-0 z-30 border-b border-rule bg-paper/95 backdrop-blur-sm">
       <div class="mx-auto flex h-12 max-w-[760px] items-center justify-between gap-4 px-5 sm:h-14 sm:px-6">
         <!-- Phones have no room for the name beside four menu items; the page itself shows it. -->
-        <a href="/" class="hidden whitespace-nowrap rounded-sm text-[17px] font-semibold tracking-[-0.025em] transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent/40 sm:inline sm:text-[18px]">{site.name}</a>
-        <nav aria-label="Main" class="w-full sm:w-auto">
-          <ul class="flex items-center justify-between text-[15px] sm:justify-start sm:gap-7">
+        <a href="/" class="hidden whitespace-nowrap rounded-sm text-[17px] font-semibold tracking-[-0.025em] transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 sm:inline sm:text-[18px]">{site.name}</a>
+        <nav aria-label="Main" class="h-full w-full sm:w-auto">
+          <ul class="flex h-full items-center justify-between text-[15px] sm:justify-start sm:gap-7">
             {nav.map((item) => {
               const active = !item.external && here === item.href;
               return (
-                <li>
+                <li class="flex h-full items-center">
                   <a
                     href={item.href}
                     {...externalAttrs(item.href)}
                     aria-current={active ? 'page' : undefined}
                     class:list={[
-                      'relative inline-flex items-center gap-0.5 rounded-sm py-3.5 transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent/40 sm:py-4',
+                      'relative inline-flex h-full items-center gap-0.5 rounded-sm transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent focus-visible:-outline-offset-2',
                       active ? 'font-medium text-ink' : 'text-muted',
                     ]}
                   >
@@ -124,9 +129,8 @@ const updated = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeri
     </main>
 
     <footer class="border-t border-rule">
-      <div class="mx-auto flex max-w-[760px] flex-col justify-between gap-1 px-5 py-6 font-mono text-[12px] text-muted sm:flex-row sm:items-center sm:px-6">
+      <div class="mx-auto flex max-w-[760px] items-center justify-between gap-2 px-5 py-6 font-mono text-[12px] text-muted sm:px-6">
         <span>© {new Date().getFullYear()} {site.name}</span>
-        <span>Updated {updated}</span>
       </div>
     </footer>
   </body>

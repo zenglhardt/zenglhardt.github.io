@@ -41,7 +41,7 @@ Other commands:
 | News                | `src/data/news.yaml` (one file, newest first)          |
 | Publications        | `src/data/publications.bib` (one file)                 |
 | Paper teasers       | `src/assets/teasers/<citation-key>.png`, made with `npm run teaser` |
-| Paper PDFs, CV      | `public/pdfs/`                                         |
+| CV (and optional PDFs) | `public/pdfs/`                                       |
 | Name, title, links, topic tags | `src/site.ts`                               |
 | Headshot            | `src/assets/headshot.jpg`                              |
 | Colors and fonts    | `@theme` in `src/styles/global.css`                    |
@@ -59,12 +59,14 @@ Other commands:
      equal    = {Johnson and Englhardt}, % last names of equal-contribution authors
      award    = {Best Paper},
      hidden   = {true},                  % keep the entry but leave it off the site
-     pdf      = {other-name.pdf},        % only if the PDF isn't public/pdfs/<key>.pdf
+     paper    = {https://...},           % hosted paper URL (ACM DL, arXiv, ACL Anthology...)
+     pdf      = {other-name.pdf},        % optional local PDF in public/pdfs/ if no hosted paper URL
      video    = {https://...}, project = {https://...}, code = {https://...}, slides = {https://...},
      abstract = {...},                   % write 19\% (escaped) for a percent sign
    ```
-3. Make the teaser with `npm run teaser -- path/to/figure.png <key>` and save the
-   PDF as `public/pdfs/<key>.pdf`. Both are picked up automatically by key.
+3. Make the teaser with `npm run teaser -- path/to/figure.png <key>`. It is
+   picked up automatically by citation key. (If you host a PDF locally instead
+   of setting `paper = {https://...}`, save it as `public/pdfs/<key>.pdf`.)
    The teaser script trims white margins and any box drawn around the figure, then
    centres it on a white 16:10 canvas, so every teaser fills its frame the same way.
    Add `--photo` for a photo (fills the frame, cropping the edges) and

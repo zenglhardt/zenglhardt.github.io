@@ -1,8 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 ---
-<Layout title="Page not found">
-  <meta slot="head" name="robots" content="noindex" />
-  <h1 class="text-[28px] font-semibold leading-[1.15] tracking-[-0.03em] sm:text-[34px]">Page not found</h1>
-  <p class="mt-4">Whoops, we can't find that page. Try going <a href="/" class="link">back to the homepage</a>.</p>
+<Layout title="Page not found" noindex>
+  <h1 class="border-b border-rule pb-6 text-[28px] font-semibold leading-[1.15] tracking-[-0.03em] sm:text-[34px]">Page not found</h1>
+  <p class="mt-6">Whoops, we can’t find that page. Try going <a href="/" class="link">back to the homepage</a>.</p>
 </Layout>

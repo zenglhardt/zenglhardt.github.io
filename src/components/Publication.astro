@@ -2,8 +2,11 @@
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import { site, externalAttrs } from '../site';
-interface Props { pub: CollectionEntry<'publications'> }
-const { pub } = Astro.props;
+interface Props {
+  pub: CollectionEntry<'publications'>;
+  eager?: boolean;
+}
+const { pub, eager = false } = Astro.props;
 const d = pub.data;
 // Teasers are found by citation key: src/assets/teasers/<key>.png|jpg|webp
 const teasers = import.meta.glob<{ default: ImageMetadata }>('../assets/teasers/*.{png,jpg,jpeg,webp}', { eager: true });
@@ -17,12 +20,19 @@ const links = [
   d.slides && { label: 'Slides', href: d.slides },
   d.doi && !d.paper && !d.pdf && { label: 'DOI', href: `https://doi.org/${d.doi}` },
 ].filter(Boolean) as { label: string; href: string }[];
-// "Venue, Year", unless the venue name already says the year.
-const venue = d.venueFull.includes(String(d.year)) ? d.venueFull : `${d.venueFull}, ${d.year}`;
+// "Full Venue (Acronym), Year" — append short venue label when full name doesn't already contain it.
+const shortVenue = d.venue.replace(/\b\d{4}\b/g, '').replace(/\s+/g, ' ').trim();
+const hasShort =
+  !shortVenue ||
+  shortVenue
+    .split(/\s+/)
+    .every((word) => d.venueFull.toLowerCase().includes(word.toLowerCase()));
+const baseVenue = hasShort ? d.venueFull : `${d.venueFull} (${shortVenue})`;
+const venue = baseVenue.includes(String(d.year)) ? baseVenue : `${baseVenue}, ${d.year}`;
 // Teasers are made 16:10 on white by `npm run teaser`, so they fill this frame edge to edge.
 const figure = 'overflow-hidden rounded-md border border-rule bg-white';
 const toggleBtn =
-  'pub-toggle group inline-flex cursor-pointer items-center gap-1 rounded-sm font-mono text-[12.5px] text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-accent/40 aria-expanded:text-accent';
+  'pub-toggle group inline-flex cursor-pointer items-center gap-1 rounded-sm font-mono text-[12.5px] text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 aria-expanded:text-accent';
 const abstractId = `abstract-${pub.id}`;
 const figureId = `figure-${pub.id}`;
 ---
@@ -33,7 +43,14 @@ const figureId = `figure-${pub.id}`;
 >
   {teaser && (
     <div class:list={[figure, 'mt-1 hidden sm:block']}>
-      <Image src={teaser} alt={`Figure from ${d.title}`} width={352} class="aspect-[16/10] w-full object-contain" />
+      <Image
+        src={teaser}
+        alt=""
+        widths={[176, 352]}
+        sizes="(min-width: 640px) 176px, 0px"
+        loading={eager ? 'eager' : 'lazy'}
+        class="aspect-[16/10] w-full object-contain"
+      />
     </div>
   )}
   <div class="min-w-0">
@@ -42,7 +59,7 @@ const figureId = `figure-${pub.id}`;
       {d.authors.map((a, i) => (
         <>
           {a === site.name ? (
-            <span class="font-semibold text-ink underline decoration-rule underline-offset-2">{a}</span>
+            <span class="whitespace-nowrap font-semibold text-ink underline decoration-rule underline-offset-2">{a}</span>
           ) : (
             a
           )}
@@ -89,7 +106,14 @@ const figureId = `figure-${pub.id}`;
     {teaser && (
       <div id={figureId} class="pub-panel mt-3 sm:hidden" hidden>
         <div class:list={[figure, 'max-w-[360px]']}>
-          <Image src={teaser} alt={`Figure from ${d.title}`} width={680} loading="lazy" class="aspect-[16/10] w-full object-contain" />
+          <Image
+            src={teaser}
+            alt=""
+            widths={[360, 680]}
+            sizes="(max-width: 639px) min(360px, 100vw), 0px"
+            loading="lazy"
+            class="aspect-[16/10] w-full object-contain"
+          />
         </div>
       </div>
     )}
