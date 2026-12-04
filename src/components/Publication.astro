@@ -63,10 +63,6 @@ const toggleLabel = 'font-mono text-[13px] text-muted hover:text-ink select-none
           <p class="mt-2 text-[14.5px] leading-relaxed text-muted">{d.abstract}</p>
         </details>
       )}
-      <details class={toggle}>
-        <summary class={toggleLabel}>BibTeX</summary>
-        <pre class="mt-2 overflow-x-auto rounded-sm border border-rule bg-surface p-3 text-[12px] leading-snug">{d.bibtex}</pre>
-      </details>
       {teaser && (
         <details class="group mt-1 w-full sm:hidden">
           <summary class={toggleLabel}>

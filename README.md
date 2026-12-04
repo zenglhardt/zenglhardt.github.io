@@ -65,8 +65,7 @@ Other commands:
 3. Save the teaser as `src/assets/teasers/<key>.png` and the PDF as
    `public/pdfs/<key>.pdf`. Both are picked up automatically by key.
 
-Papers are sorted by `year` and `month`. The "BibTeX" toggle on the site shows the
-entry without the site fields. The build fails with a clear message for mistakes
+Papers are sorted by `year` and `month`. The build fails with a clear message for mistakes
 like a duplicate key, a missing PDF, an unknown tag, a bad month, `selected` that
 isn't true/false, or an `equal` name that doesn't match exactly one author.
 
