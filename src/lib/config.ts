@@ -18,6 +18,18 @@ export interface ProfileLink {
   icon?: string;
 }
 
+export interface FooterCredit {
+  prefix?: string;
+  label: string;
+  href: string;
+}
+
+const DEFAULT_FOOTER_CREDIT: FooterCredit = {
+  prefix: 'Built with ',
+  label: 'astro-academic',
+  href: 'https://github.com/zenglhardt/astro-academic',
+};
+
 export interface SiteConfigInput {
   /** Production site URL (origin, or full URL for canonical/OG/sitemap/robots). Can be overridden at build time via `SITE_URL`. */
   url: string;
@@ -78,8 +90,10 @@ export interface SiteConfigInput {
 
   footer?: {
     copyrightName?: string;
-    /** Optional subtle right-aligned note/credit in the footer. */
+    /** Optional subtle right-aligned note in the footer. */
     note?: string;
+    /** Optional right-aligned credit link; defaults to "Built with astro-academic". Set to `null` to hide. */
+    credit?: FooterCredit | null;
   };
 }
 
@@ -125,6 +139,7 @@ export interface SiteConfig {
   footer: {
     copyrightName: string;
     note: string;
+    credit: FooterCredit | null;
   };
 }
 
@@ -190,6 +205,27 @@ export function defineSiteConfig(input: SiteConfigInput): SiteConfig {
 
   const defaultDescription = [name, input.profile.title, input.profile.affiliation].filter(Boolean).join(' — ');
 
+  let credit: FooterCredit | null;
+  if (input.footer?.credit === null) {
+    credit = null;
+  } else if (input.footer?.credit === undefined) {
+    credit = DEFAULT_FOOTER_CREDIT;
+  } else {
+    assert(
+      typeof input.footer.credit.label === 'string' && input.footer.credit.label.trim().length > 0,
+      '`footer.credit.label` must be a non-empty string',
+    );
+    assert(
+      typeof input.footer.credit.href === 'string' && input.footer.credit.href.trim().length > 0,
+      '`footer.credit.href` must be a non-empty string',
+    );
+    credit = {
+      prefix: input.footer.credit.prefix ?? '',
+      label: input.footer.credit.label.trim(),
+      href: input.footer.credit.href.trim(),
+    };
+  }
+
   return {
     url: rawUrl.trim().replace(/\/+$/, ''),
     base,
@@ -231,6 +267,7 @@ export function defineSiteConfig(input: SiteConfigInput): SiteConfig {
     footer: {
       copyrightName: input.footer?.copyrightName?.trim() || name,
       note: input.footer?.note?.trim() || '',
+      credit,
     },
   };
 }

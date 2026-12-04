@@ -4,6 +4,7 @@ import { getImage } from 'astro:assets';
 import '../styles/global.css';
 import siteConfig from '../../site.config';
 import { withBase } from '../lib/config';
+import { externalAttrs } from '../lib/links';
 import { resolveSiteAsset } from '../lib/assets';
 import Icon from '../components/Icon.astro';
 
@@ -173,9 +174,22 @@ const fontMimeType = (href: string) => {
     </main>
 
     <footer class="border-t border-rule">
-      <div class="mx-auto flex max-w-[760px] items-center justify-between gap-2 px-5 py-6 font-mono text-[12px] text-muted sm:px-6">
+      <div class="mx-auto flex max-w-[760px] flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-6 font-mono text-[12px] text-muted sm:px-6">
         <span>© {new Date().getFullYear()} {footer.copyrightName}</span>
-        {footer.note && <span>{footer.note}</span>}
+        {(footer.note || footer.credit) && (
+          <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            {footer.note && <span>{footer.note}</span>}
+            {footer.credit && (
+              <span>
+                {footer.credit.prefix}<a
+                  href={withBase(footer.credit.href, base)}
+                  {...externalAttrs(footer.credit.href)}
+                  class="rounded-sm underline decoration-rule underline-offset-2 transition-colors hover:text-accent hover:decoration-accent focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+                >{footer.credit.label}</a>
+              </span>
+            )}
+          </span>
+        )}
       </div>
     </footer>
   </body>
