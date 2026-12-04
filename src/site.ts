@@ -1,7 +1,7 @@
 // Site-wide profile info. Edit here to change the header and link row.
 export const site = {
   name: 'Zachary Englhardt',
-  title: 'CS PhD Student @ UW',
+  title: 'CS Ph.D. Student @ UW',
   location: 'Seattle, WA',
   affiliation: 'Paul G. Allen School of Computer Science & Engineering, University of Washington',
   email: 'zacharye@cs.washington.edu',
