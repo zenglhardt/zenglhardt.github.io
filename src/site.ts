@@ -5,7 +5,7 @@ export const site = {
   location: 'Seattle, WA',
   affiliation: 'Paul G. Allen School of Computer Science & Engineering, University of Washington',
   email: 'zacharye@cs.washington.edu',
-  cv: 'pdfs/CV_ZacharyEnglhardt.pdf',
+  cv: '/pdfs/CV_ZacharyEnglhardt.pdf',
   scholar: 'https://scholar.google.com/citations?user=0iM-O98AAAAJ&hl=en',
   links: [
     { label: 'Email', icon: 'mail', href: 'mailto:zacharye@cs.washington.edu' },
